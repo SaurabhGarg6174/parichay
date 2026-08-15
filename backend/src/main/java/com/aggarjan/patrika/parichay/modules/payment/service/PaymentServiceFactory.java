@@ -7,10 +7,7 @@ import com.aggarjan.patrika.parichay.modules.payment.model.PaymentMethod;
 import com.aggarjan.patrika.parichay.modules.payment.repository.PaymentRepo;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Component
 public class PaymentServiceFactory {
@@ -18,11 +15,16 @@ public class PaymentServiceFactory {
     private final Map<PaymentMethod, PaymentService> services;
     private final PaymentRepo paymentRepo;
 
-    public PaymentServiceFactory(List<PaymentService> paymentServices, PaymentRepo paymentRepo) {
+    public PaymentServiceFactory(CreditCardPaymentService creditCardPaymentService,
+                                  UPIPaymentService upiPaymentService,
+                                  CashPaymentService cashPaymentService,
+                                  PaymentRepo paymentRepo) {
         this.paymentRepo = paymentRepo;
-        this.services = paymentServices.stream()
-                .filter(s -> s.getPaymentMethod() != null)
-                .collect(Collectors.toMap(PaymentService::getPaymentMethod, Function.identity(), (existing, replacing) -> existing));
+        this.services = Map.of(
+                PaymentMethod.CREDIT_CARD, creditCardPaymentService,
+                PaymentMethod.UPI, upiPaymentService,
+                PaymentMethod.CASH, cashPaymentService
+        );
     }
 
     public PaymentService getService(PaymentMethod method) {
