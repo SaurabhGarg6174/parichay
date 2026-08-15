@@ -30,7 +30,10 @@ public class Payment extends BaseEntity {
     @Column(nullable = false)
     private PaymentStatus status;
 
-    private String provider; // RAZORPAY, MANUAL
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod;
+
+    private String provider; // RAZORPAY, MANUAL, CASH
 
     // Gateway specific IDs
     private String transactionId;
