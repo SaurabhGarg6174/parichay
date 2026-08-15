@@ -34,12 +34,17 @@ public class SecurityConfig {
     @Value("${app.cors.allowed-origins:http://localhost:3000}")
     private String allowedOrigins;
 
+    @Value("${app.frontend.base-url}")
+    private String frontendBaseUrl;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(request -> {
                     var config = new org.springframework.web.cors.CorsConfiguration();
-                    config.setAllowedOrigins(java.util.Arrays.asList(allowedOrigins.split(",")));
+                    java.util.Set<String> origins = new java.util.HashSet<>(java.util.Arrays.asList(allowedOrigins.split(",")));
+                    origins.add(frontendBaseUrl);
+                    config.setAllowedOrigins(new java.util.ArrayList<>(origins));
                     config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                     config.setAllowedHeaders(java.util.List.of("*"));
                     config.setAllowCredentials(true);
@@ -58,7 +63,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/logout",
                                 "/api/v1/metadata/**",
                                 "/uploads/**",
-                                "/actuator/health")
+                                "/actuator/**")
                         .permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/profiles").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/profiles/search").permitAll()
