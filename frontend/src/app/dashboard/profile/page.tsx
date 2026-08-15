@@ -73,6 +73,20 @@ export default function ProfilePage() {
     });
     const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
     const [qrModal, setQrModal] = useState(false);
+    const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!qrModal || !profile?.id) return;
+        let objectUrl: string | null = null;
+        api.get(`/profiles/${profile.id}/qr-code`, { responseType: 'blob' }).then((res) => {
+            objectUrl = URL.createObjectURL(res.data);
+            setQrCodeUrl(objectUrl);
+        });
+        return () => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            setQrCodeUrl(null);
+        };
+    }, [qrModal, profile?.id]);
 
     // Date picker state
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
@@ -855,7 +869,13 @@ export default function ProfilePage() {
             <Modal isOpen={qrModal} onClose={() => setQrModal(false)} title="Your profile QR code">
                 <div className="flex flex-col items-center space-y-5 p-6 text-center">
                     <div className="rounded-xl border border-border bg-white p-4">
-                        <img src={`${api.defaults.baseURL}/profiles/${profile?.id}/qr-code`} alt="Profile QR code" className="h-56 w-56" />
+                        {qrCodeUrl ? (
+                            <img src={qrCodeUrl} alt="Profile QR code" className="h-56 w-56" />
+                        ) : (
+                            <div className="flex h-56 w-56 items-center justify-center">
+                                <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
+                            </div>
+                        )}
                     </div>
                     <p className="max-w-[280px] text-[13px] text-muted-foreground">
                         Share this code to let someone open your verified bio-data directly.
