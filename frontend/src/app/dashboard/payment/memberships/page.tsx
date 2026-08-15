@@ -11,7 +11,7 @@ export default function MembershipsPage() {
     const { showToast } = useToast();
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [processing, setProcessing] = useState(false);
+    const [processingPlan, setProcessingPlan] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -30,20 +30,20 @@ export default function MembershipsPage() {
         if (user) fetchProfile();
     }, [user]);
 
-    const handleMakePayment = async (amountInINR: number, planName: string) => {
+    const handleMakePayment = async (amountInINR: number, planName: string, planKey: string) => {
         if (!profile) {
             showToast("Please submit your bio-data first.", "error");
             return;
         }
 
         try {
-            setProcessing(true);
+            setProcessingPlan(planKey);
             showToast('Initiating secure payment...', 'success');
             const { data } = await api.post('/payments', { amount: amountInINR, currency: 'INR' });
             const orderId = data.data.orderId;
 
             const options = {
-                key: 'rzp_test_SVATz6ya6yetjJ',
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
                 amount: amountInINR * 100,
                 currency: "INR",
                 name: "Parichay",
@@ -60,7 +60,7 @@ export default function MembershipsPage() {
                         window.location.href = "/dashboard/payment/activation";
                     } catch (err: any) {
                         showToast(err.response?.data?.message || 'Payment verification failed', 'error');
-                        setProcessing(false);
+                        setProcessingPlan(null);
                     }
                 },
                 prefill: {
@@ -76,13 +76,13 @@ export default function MembershipsPage() {
             const rzp = new (window as any).Razorpay(options);
             rzp.on('payment.failed', function (response: any) {
                 showToast(response.error.description || 'Payment Failed', 'error');
-                setProcessing(false);
+                setProcessingPlan(null);
             });
             rzp.open();
 
         } catch (err: any) {
             showToast(err.response?.data?.message || 'Failed to initialize payment gateway', 'error');
-            setProcessing(false);
+            setProcessingPlan(null);
         }
     };
 
@@ -164,11 +164,11 @@ export default function MembershipsPage() {
                         ))}
                     </ul>
                     <button
-                        onClick={() => handleMakePayment(300, 'Monthly Flex')}
-                        disabled={processing || !profile}
+                        onClick={() => handleMakePayment(300, 'Monthly Flex', 'monthly')}
+                        disabled={!!processingPlan || !profile}
                         className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 pt-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {processing ? spinner : isActive ? 'Renew monthly' : 'Choose monthly'}
+                        {processingPlan === 'monthly' ? spinner : isActive ? 'Renew monthly' : 'Choose monthly'}
                     </button>
                 </div>
 
@@ -190,11 +190,11 @@ export default function MembershipsPage() {
                         ))}
                     </ul>
                     <button
-                        onClick={() => handleMakePayment(1200, 'Yearly Premium')}
-                        disabled={processing || !profile}
+                        onClick={() => handleMakePayment(1200, 'Yearly Premium', 'yearly')}
+                        disabled={!!processingPlan || !profile}
                         className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 pt-5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {processing ? spinner : isActive ? 'Renew yearly' : 'Choose yearly'}
+                        {processingPlan === 'yearly' ? spinner : isActive ? 'Renew yearly' : 'Choose yearly'}
                     </button>
                 </div>
             </div>
