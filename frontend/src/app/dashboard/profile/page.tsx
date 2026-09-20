@@ -216,6 +216,10 @@ export default function ProfilePage() {
 
     const handleProfileSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.dob) {
+            setPopup({ show: true, message: 'Date of birth is required', type: 'error' });
+            return;
+        }
         try {
             const payload = {
                 ...formData,
@@ -441,7 +445,7 @@ export default function ProfilePage() {
                                     </div>
                                     <div>
                                         <label className={labelCls}>Contact number</label>
-                                        <input type="tel" pattern="[0-9]{10}" maxLength={10} name="contactNumber" value={formData.contactNumber} onChange={handleChange} className={inputCls} placeholder="10-digit mobile number" />
+                                        <input type="tel" required pattern="[0-9]{10}" maxLength={10} name="contactNumber" value={formData.contactNumber} onChange={handleChange} className={inputCls} placeholder="10-digit mobile number" />
                                     </div>
                                     <div className="relative">
                                         <label className={labelCls}>Date of birth <span className="text-danger">*</span></label>
@@ -535,7 +539,7 @@ export default function ProfilePage() {
                                                 )}
                                             </div>
                                         )}
-                                        <input type="hidden" name="dob" value={formData.dob} required />
+                                        <input type="hidden" name="dob" value={formData.dob} />
                                     </div>
                                     <div>
                                         <label className={labelCls}>Birth time</label>
