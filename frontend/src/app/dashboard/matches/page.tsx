@@ -420,7 +420,7 @@ export default function MatchesPage() {
                                     </div>
                                 </div>
 
-                                {!match.isPhotoAccessible && match.photoUrl && (
+                                {!match.isPhotoAccessible && (
                                     <p className="mx-4 rounded-lg bg-surface-muted px-3 py-2 text-[11.5px] text-muted-foreground">
                                         Photo visible after they approve your request
                                     </p>

@@ -19,6 +19,7 @@ import com.aggarjan.patrika.parichay.modules.profile.service.ProfileService;
 import com.aggarjan.patrika.parichay.modules.profile.service.impl.ProfileServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -115,6 +116,23 @@ class PaymentAndPhotoRulesTest {
                 .thenReturn(List.of(member));
         service.expireMemberships();
         assertSame(pending, member.getMembershipStatus());
+    }
+
+    @Test
+    void hiddenPhotoLinkIsNotSent() {
+        var mapper = JsonMapper.builder().build();
+        var profile = new BioData();
+        profile.setPhotoUrl("/uploads/photo.jpg");
+
+        var allowed = mapper.readTree(mapper.writeValueAsString(profile));
+        assertEquals("/uploads/photo.jpg", allowed.get("photoUrl").asString());
+        assertTrue(allowed.get("isPhotoAccessible").asBoolean());
+
+        profile.setPhotoAccessible(false);
+        String refused = mapper.writeValueAsString(profile);
+        assertTrue(mapper.readTree(refused).get("photoUrl").isNull());
+        assertTrue(!mapper.readTree(refused).get("isPhotoAccessible").asBoolean());
+        assertTrue(!refused.contains("photo.jpg"));
     }
 
     private static ProfileService profileServiceWith(BioDataRepo bioDataRepo, PhotoRequestRepo photoRepo,

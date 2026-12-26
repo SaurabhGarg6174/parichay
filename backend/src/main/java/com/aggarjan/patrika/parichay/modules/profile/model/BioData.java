@@ -1,7 +1,9 @@
 package com.aggarjan.patrika.parichay.modules.profile.model;
 
 import com.aggarjan.patrika.parichay.modules.auth.model.User;
+import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -109,7 +111,14 @@ public class BioData extends BaseEntity {
 
     @Transient
     @Builder.Default
+    @JsonProperty("isPhotoAccessible")
     private boolean isPhotoAccessible = true;
+
+    /** The photo link leaves the server only for viewers allowed to see the photo. */
+    @JsonGetter("photoUrl")
+    public String photoUrlForViewer() {
+        return isPhotoAccessible ? photoUrl : null;
+    }
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
