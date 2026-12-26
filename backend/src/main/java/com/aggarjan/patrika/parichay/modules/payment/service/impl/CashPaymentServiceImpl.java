@@ -32,6 +32,7 @@ public class CashPaymentServiceImpl extends AbstractPaymentService implements Ca
     @Override
     @Transactional
     public Payment initiatePayment(PaymentInitiateRequest request, String userEmail) {
+        validatePrice(request);
         User user = validateUserAndBioData(userEmail);
 
         String cashReceiptNumber = "CASH-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
@@ -53,12 +54,8 @@ public class CashPaymentServiceImpl extends AbstractPaymentService implements Ca
     @Override
     @Transactional
     public Payment verifyPayment(String orderId, PaymentVerifyRequest request, String userEmail) {
-        Payment payment = validatePaymentOwnership(orderId, userEmail);
-        String txnId = (request != null && request.paymentId() != null && !request.paymentId().isBlank())
-                ? request.paymentId()
-                : payment.getOrderId();
-
-        return completePaymentAndActivateProfile(payment, txnId, userEmail);
+        // A member cannot confirm their own cash payment; see approveCashPayment.
+        throw new BadRequestException("Cash payments are activated after an admin confirms them");
     }
 
     @Override

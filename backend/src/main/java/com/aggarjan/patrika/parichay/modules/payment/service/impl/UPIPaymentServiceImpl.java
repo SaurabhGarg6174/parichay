@@ -43,6 +43,7 @@ public class UPIPaymentServiceImpl extends AbstractPaymentService implements UPI
     @Override
     @Transactional
     public Payment initiatePayment(PaymentInitiateRequest request, String userEmail) {
+        validatePrice(request);
         User user = validateUserAndBioData(userEmail);
 
         try {

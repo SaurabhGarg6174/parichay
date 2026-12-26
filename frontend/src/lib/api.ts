@@ -28,6 +28,11 @@ const AUTH_ROUTES_WITHOUT_REFRESH = ['/auth/login', '/auth/register', '/auth/ref
 let isRefreshing = false;
 let pendingRequests: Array<(newToken: string | null) => void> = [];
 
+// True only when the server answered and refused the credentials. No answer or a 5xx
+// means the server is unavailable, which says nothing about the session.
+export const isSessionRejected = (error: unknown) =>
+  axios.isAxiosError(error) && [400, 401, 403].includes(error.response?.status ?? 0);
+
 const clearSessionAndRedirect = () => {
   if (typeof window !== 'undefined') {
     localStorage.removeItem('token');
@@ -91,7 +96,9 @@ api.interceptors.response.use(
     } catch (refreshError) {
       pendingRequests.forEach((cb) => cb(null));
       pendingRequests = [];
-      clearSessionAndRedirect();
+      if (isSessionRejected(refreshError)) {
+        clearSessionAndRedirect();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

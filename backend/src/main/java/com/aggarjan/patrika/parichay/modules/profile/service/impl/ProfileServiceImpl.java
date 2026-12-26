@@ -201,8 +201,12 @@ public class ProfileServiceImpl implements ProfileService {
 
         @Override
         @Transactional
-        public PhotoRequest respondToPhotoRequest(Long requestId, String status) {
+        public PhotoRequest respondToPhotoRequest(Long requestId, String status, String ownerEmail) {
+                // Someone else's request is reported as missing, so ids cannot be probed.
                 PhotoRequest request = photoRequestRepo.findById(requestId)
+                                .filter(r -> bioDataRepo.findByUser_Email(ownerEmail)
+                                                .map(own -> own.getId().equals(r.getTargetBioDataId()))
+                                                .orElse(false))
                                 .orElseThrow(() -> new ResourceNotFoundException("Photo request not found"));
                 request.setStatus(PhotoRequest.RequestStatus.valueOf(status.toUpperCase()));
                 return photoRequestRepo.save(request);

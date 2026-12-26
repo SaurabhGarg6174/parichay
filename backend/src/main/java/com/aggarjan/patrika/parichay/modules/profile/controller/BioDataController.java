@@ -98,9 +98,10 @@ public class BioDataController {
         @PatchMapping("/photo-requests/{requestId}")
         public ResponseEntity<ApiResponse<PhotoRequest>> respondToPhotoRequest(
                         @PathVariable Long requestId,
-                        @Valid @RequestBody PhotoRequestStatusUpdateRequest request) {
+                        @Valid @RequestBody PhotoRequestStatusUpdateRequest request,
+                        java.security.Principal principal) {
                 return ResponseEntity.ok(ApiResponse.success(
-                                profileService.respondToPhotoRequest(requestId, request.status()),
+                                profileService.respondToPhotoRequest(requestId, request.status(), principal.getName()),
                                 "Photo request responded successfully"));
         }
 

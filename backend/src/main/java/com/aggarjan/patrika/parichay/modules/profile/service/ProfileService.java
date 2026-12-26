@@ -38,7 +38,7 @@ public interface ProfileService {
     BioData updateCommunityVerificationStatus(Long bioDataId, boolean verified);
 
     PhotoRequest requestPhotoAccess(Long profileId, String requesterEmail);
-    PhotoRequest respondToPhotoRequest(Long requestId, String status);
+    PhotoRequest respondToPhotoRequest(Long requestId, String status, String ownerEmail);
     List<PhotoRequest> getIncomingPhotoRequests(String ownerEmail);
 
     List<SuccessStory> getAllSuccessStories();

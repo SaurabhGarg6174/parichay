@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import api from '../lib/api';
+import api, { isSessionRejected } from '../lib/api';
 import { useRouter } from 'next/navigation';
 
 interface User {
@@ -37,21 +37,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setLoading(false);
                 return;
             }
-            try {
-                const response = await api.get('/auth/me');
-                if (response.data?.success) {
-                    setUser(response.data.data);
-                } else {
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('refreshToken');
+            // A sleeping or restarting server is not a logout: keep the tokens and try again
+            // for about six minutes, which covers a slow cold start.
+            for (let attempt = 0; attempt < 72; attempt++) {
+                try {
+                    const response = await api.get('/auth/me', { timeout: 10000 });
+                    if (response.data?.success) {
+                        setUser(response.data.data);
+                    }
+                    break;
+                } catch (error) {
+                    console.error('Failed to fetch user', error);
+                    if (isSessionRejected(error)) {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('refreshToken');
+                        break;
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 5000));
                 }
-            } catch (error) {
-                console.error('Failed to fetch user', error);
-                localStorage.removeItem('token');
-                localStorage.removeItem('refreshToken');
-            } finally {
-                setLoading(false);
             }
+            setLoading(false);
         };
         fetchUser();
     }, []);
