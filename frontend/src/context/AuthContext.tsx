@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import api, { isSessionRejected } from '../lib/api';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface User {
     id: number;
@@ -18,6 +18,9 @@ interface AuthContextType {
     logout: () => void;
 }
 
+// Pages that are only for signed-in users.
+const PROTECTED_PATHS = ['/dashboard', '/admin'];
+
 const AuthContext = createContext<AuthContextType>({
     user: null,
     loading: true,
@@ -29,6 +32,37 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
+    const pathname = usePathname();
+    const isProtected = PROTECTED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+    // Without a session, a protected page sends you to the login page.
+    useEffect(() => {
+        if (!loading && isProtected && !localStorage.getItem('token')) {
+            router.replace('/login');
+        }
+    }, [loading, isProtected, pathname, router]);
+
+    // Notice an ended session without waiting for a click.
+    useEffect(() => {
+        // Coming back to the tab: if the session has ended, the API interceptor redirects.
+        const checkSession = () => {
+            if (document.visibilityState === 'visible' && localStorage.getItem('token')) {
+                api.get('/auth/me').catch(() => { });
+            }
+        };
+        // Signed out in another tab.
+        const followOtherTab = (event: StorageEvent) => {
+            if ((event.key === 'token' || event.key === null) && !localStorage.getItem('token') && isProtected) {
+                window.location.href = '/login';
+            }
+        };
+        document.addEventListener('visibilitychange', checkSession);
+        window.addEventListener('storage', followOtherTab);
+        return () => {
+            document.removeEventListener('visibilitychange', checkSession);
+            window.removeEventListener('storage', followOtherTab);
+        };
+    }, [isProtected]);
 
     useEffect(() => {
         const fetchUser = async () => {
