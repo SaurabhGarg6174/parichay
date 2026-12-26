@@ -9,6 +9,7 @@ import { useToast } from '@/context/ToastContext';
 import Link from 'next/link';
 import InterestButton from '@/components/InterestButton';
 import { useInterests } from '@/lib/useInterests';
+import { usePending } from '@/lib/usePending';
 
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="rounded-xl border border-border bg-surface shadow-card">
@@ -27,6 +28,7 @@ export default function MatchDetailPage() {
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const interests = useInterests();
+    const pending = usePending();
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -119,15 +121,18 @@ export default function MatchDetailPage() {
                             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center">
                                 <Camera className="h-4 w-4 text-muted-foreground" aria-hidden />
                                 <button
-                                    onClick={async (e) => {
+                                    onClick={(e) => {
                                         e.stopPropagation();
-                                        try {
-                                            await api.post(`/profiles/${profile.id}/photo-requests`);
-                                            showToast('Photo access requested!', 'success');
-                                        } catch (e) {
-                                            showToast('Failed to request access', 'error');
-                                        }
+                                        pending.run('photo', async () => {
+                                            try {
+                                                await api.post(`/profiles/${profile.id}/photo-requests`);
+                                                showToast('Photo access requested!', 'success');
+                                            } catch (e) {
+                                                showToast('Failed to request access', 'error');
+                                            }
+                                        });
                                     }}
+                                    disabled={pending.isPending('photo')}
                                     className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-primary-hover"
                                 >
                                     Request photo
@@ -174,7 +179,8 @@ export default function MatchDetailPage() {
 
                             {user?.id === profile?.user?.id && (
                                 <button
-                                    onClick={async () => {
+                                    disabled={pending.isPending('pdf')}
+                                    onClick={() => pending.run('pdf', async () => {
                                         try {
                                             const res = await api.get(`/profiles/${profile.id}/pdf`, { responseType: 'blob' });
                                             const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
@@ -185,7 +191,7 @@ export default function MatchDetailPage() {
                                         } catch (e) {
                                             showToast('Download failed', 'error');
                                         }
-                                    }}
+                                    })}
                                     className="flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                                 >
                                     <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden /> Download PDF

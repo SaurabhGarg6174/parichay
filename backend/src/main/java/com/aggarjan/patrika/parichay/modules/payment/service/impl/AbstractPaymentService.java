@@ -46,14 +46,14 @@ public abstract class AbstractPaymentService implements PaymentService {
             throw new BadRequestException("Payment does not belong to user");
         }
 
-        if (payment.getStatus() == PaymentStatus.SUCCESS) {
-            throw new BadRequestException("Payment already processed");
-        }
-
         return payment;
     }
 
     protected Payment completePaymentAndActivateProfile(Payment payment, String transactionId, String userEmail) {
+        // The same confirmation can arrive twice; only one of them may add membership days.
+        if (paymentRepo.claimSuccess(payment.getId(), PaymentStatus.SUCCESS) == 0) {
+            return payment;
+        }
         payment.setStatus(PaymentStatus.SUCCESS);
         payment.setTransactionId(transactionId);
         Payment saved = paymentRepo.save(payment);

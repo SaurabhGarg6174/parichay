@@ -76,6 +76,10 @@ public class CreditCardPaymentServiceImpl extends AbstractPaymentService impleme
     @Transactional
     public Payment verifyPayment(String orderId, PaymentVerifyRequest request, String userEmail) {
         Payment payment = validatePaymentOwnership(orderId, userEmail);
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            // A repeat of a confirmation that already worked.
+            return payment;
+        }
 
         try {
             JSONObject options = new JSONObject();

@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface PhotoRequestRepo extends JpaRepository<PhotoRequest, Long> {
-    Optional<PhotoRequest> findByRequesterEmailAndTargetBioDataId(String email, Long targetId);
+    Optional<PhotoRequest> findFirstByRequesterEmailAndTargetBioDataId(String email, Long targetId);
     List<PhotoRequest> findAllByTargetBioDataIdOrderByCreatedAtDesc(Long targetId);
     List<PhotoRequest> findAllByRequesterEmailOrderByCreatedAtDesc(String email);
 }

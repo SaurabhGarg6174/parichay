@@ -14,6 +14,7 @@ import { useToast } from '@/context/ToastContext';
 import SuccessStories from '@/components/SuccessStories';
 import InterestButton from '@/components/InterestButton';
 import { useInterests } from '@/lib/useInterests';
+import { usePending } from '@/lib/usePending';
 
 interface BioData {
     id: number;
@@ -72,6 +73,7 @@ function MatchesContent() {
     const showShortlist = useSearchParams().get('tab') === 'shortlisted';
     const [shortlist, setShortlist] = useState<BioData[]>([]);
     const interests = useInterests();
+    const pending = usePending();
     const { user } = useAuth();
     const { showToast } = useToast();
     const [matches, setMatches] = useState<BioData[]>([]);
@@ -494,7 +496,8 @@ function MatchesContent() {
                                     </Link>
 
                                     <button
-                                        onClick={() => toggleShortlist(match)}
+                                        onClick={() => pending.run(`shortlist-${match.id}`, () => toggleShortlist(match))}
+                                        disabled={pending.isPending(`shortlist-${match.id}`)}
                                         className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong text-primary transition-colors hover:bg-primary-subtle ${savedIds.has(match.id) ? 'bg-primary-subtle' : ''}`}
                                         title={savedIds.has(match.id) ? 'Remove from shortlist' : 'Add to shortlist'}
                                         aria-label={`${savedIds.has(match.id) ? 'Remove' : 'Shortlist'} ${formatShortName(match.fullName)}`}

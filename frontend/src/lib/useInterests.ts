@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
+import { usePending } from '@/lib/usePending';
 
 export type InterestStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED';
 
@@ -41,7 +42,9 @@ export function useInterests() {
         reload();
     }, [reload]);
 
-    const run = async (request: () => Promise<unknown>) => {
+    const pending = usePending();
+
+    const attempt = async (request: () => Promise<unknown>) => {
         try {
             await request();
             await reload();
@@ -52,10 +55,15 @@ export function useInterests() {
         }
     };
 
-    const send = (profileId: number) => run(() => api.post(`/profiles/${profileId}/interest`));
+    const send = (profileId: number) =>
+        pending.run(`send-${profileId}`, () => attempt(() => api.post(`/profiles/${profileId}/interest`)));
 
     const respond = (interestId: number, status: InterestStatus) =>
-        run(() => api.patch(`/profiles/interests/${interestId}`, { status }));
+        pending.run(`respond-${interestId}`, () =>
+            attempt(() => api.patch(`/profiles/interests/${interestId}`, { status })));
 
-    return { received, sent, loading, send, respond };
+    const isSending = (profileId: number) => pending.isPending(`send-${profileId}`);
+    const isResponding = (interestId: number) => pending.isPending(`respond-${interestId}`);
+
+    return { received, sent, loading, send, respond, isSending, isResponding };
 }

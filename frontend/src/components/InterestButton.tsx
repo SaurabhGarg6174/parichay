@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Check, Send } from 'lucide-react';
 import type { useInterests } from '@/lib/useInterests';
 
@@ -12,7 +11,6 @@ interface Props {
 
 /** Shows where things stand with one profile, and sends or accepts an interest. */
 export default function InterestButton({ profileId, interests, className = '' }: Props) {
-    const [busy, setBusy] = useState(false);
     const sent = interests.sent.find((i) => i.profile.id === profileId);
     const received = interests.received.find((i) => i.profile.id === profileId);
     const connected = sent?.status === 'ACCEPTED' || received?.status === 'ACCEPTED';
@@ -25,16 +23,12 @@ export default function InterestButton({ profileId, interests, className = '' }:
 
     return (
         <button
-            onClick={async () => {
-                setBusy(true);
-                await interests.send(profileId);
-                setBusy(false);
-            }}
-            disabled={disabled || busy || interests.loading}
+            onClick={() => interests.send(profileId)}
+            disabled={disabled || interests.isSending(profileId) || interests.loading}
             className={`flex items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-default disabled:bg-surface-muted disabled:text-muted-foreground ${className}`}
         >
             {connected ? <Check className="h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
-            {label}
+            {interests.isSending(profileId) ? 'Sending…' : label}
         </button>
     );
 }

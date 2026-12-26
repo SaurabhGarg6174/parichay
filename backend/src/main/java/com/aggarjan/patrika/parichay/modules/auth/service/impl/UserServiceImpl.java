@@ -1,5 +1,6 @@
 package com.aggarjan.patrika.parichay.modules.auth.service.impl;
 
+import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.core.exception.ResourceNotFoundException;
 import com.aggarjan.patrika.parichay.modules.auth.dto.CreateUserRequest;
 import com.aggarjan.patrika.parichay.modules.auth.dto.UserDto;
@@ -58,7 +59,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new RuntimeException("Email already exists");
+            throw new BadRequestException("Email already exists");
         }
 
         Set<Role> roles = request.roles().stream()

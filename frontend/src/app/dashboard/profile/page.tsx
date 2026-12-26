@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { toUploadableImage } from '@/lib/image';
 import ProfileCompletion from '@/components/ProfileCompletion';
+import { usePending } from '@/lib/usePending';
 import { useAuth } from '@/context/AuthContext';
 import { CheckCircle, Pencil, User as UserIcon, Calendar, ChevronLeft, ChevronRight, FileDown, Camera, Clock, QrCode, Share2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
@@ -74,6 +75,7 @@ export default function ProfilePage() {
         isPhotoHidden: false
     });
     const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
+    const pending = usePending();
     const [qrModal, setQrModal] = useState(false);
     const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
@@ -216,8 +218,7 @@ export default function ProfilePage() {
         }));
     };
 
-    const handleProfileSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const saveProfile = async () => {
         if (!formData.dob) {
             setPopup({ show: true, message: 'Date of birth is required', type: 'error' });
             return;
@@ -248,6 +249,11 @@ export default function ProfilePage() {
         }
     };
 
+    const handleProfileSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        pending.run('save', saveProfile);
+    };
+
     const handleRespondToRequest = async (requestId: number, status: string) => {
         try {
             await api.patch(`/profiles/photo-requests/${requestId}`, { status });
@@ -266,6 +272,10 @@ export default function ProfilePage() {
         // Lets the same file be picked again after an error.
         e.target.value = '';
 
+        await pending.run('upload', () => uploadPhoto(file));
+    };
+
+    const uploadPhoto = async (file: File) => {
         try {
             setPopup({ show: true, message: 'Uploading image...', type: 'success' });
             const formDataFile = new FormData();
@@ -306,7 +316,8 @@ export default function ProfilePage() {
                 {!isEditing && profile && (
                     <div className="flex shrink-0 gap-2">
                         <button
-                            onClick={async () => {
+                            disabled={pending.isPending('pdf')}
+                            onClick={() => pending.run('pdf', async () => {
                                 try {
                                     const res = await api.get(`/profiles/${profile.id}/pdf`, { responseType: 'blob' });
                                     const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
@@ -317,7 +328,7 @@ export default function ProfilePage() {
                                 } catch (e) {
                                     showToast('Could not download PDF', 'error');
                                 }
-                            }}
+                            })}
                             className="flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                         >
                             <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden /> Download PDF
@@ -362,7 +373,7 @@ export default function ProfilePage() {
                                         )}
                                         <label className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/photo:opacity-100">
                                             <Camera className="h-5 w-5 text-white" aria-hidden />
-                                            <input type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleFileChange} />
+                                            <input type="file" accept="image/*,.heic,.heif" className="hidden" disabled={pending.isPending('upload')} onChange={handleFileChange} />
                                         </label>
                                     </div>
                                     <div className="flex-1 space-y-3">
@@ -660,8 +671,8 @@ export default function ProfilePage() {
                                         Cancel
                                     </button>
                                 )}
-                                <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                                    {profile ? 'Save changes' : 'Create profile'}
+                                <button type="submit" disabled={pending.isPending('save') || pending.isPending('upload')} className="rounded-lg bg-primary px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
+                                    {pending.isPending('upload') ? 'Uploading photo…' : pending.isPending('save') ? 'Saving…' : profile ? 'Save changes' : 'Create profile'}
                                 </button>
                             </div>
                         </form>
@@ -809,8 +820,8 @@ export default function ProfilePage() {
                                             <div className="mt-2.5 flex gap-2">
                                                 {req.status === 'PENDING' ? (
                                                     <>
-                                                        <button onClick={() => handleRespondToRequest(req.id, 'APPROVED')} className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover">Approve</button>
-                                                        <button onClick={() => handleRespondToRequest(req.id, 'REJECTED')} className="flex-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle">Decline</button>
+                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'APPROVED'))} className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover">Approve</button>
+                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'REJECTED'))} className="flex-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle">Decline</button>
                                                     </>
                                                 ) : (
                                                     <span className={`w-full rounded-full px-2.5 py-1 text-center text-[11.5px] font-semibold ${req.status === 'APPROVED' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>

@@ -68,6 +68,9 @@ export default function MembershipsPage() {
                     email: user?.email || "",
                     contact: profile?.contactNumber || ""
                 },
+                modal: {
+                    ondismiss: () => setProcessingPlan(null)
+                },
                 theme: {
                     color: "#C62828"
                 }

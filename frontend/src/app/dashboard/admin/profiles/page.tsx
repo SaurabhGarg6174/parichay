@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
+import { usePending } from '@/lib/usePending';
 import { useAuth } from '@/context/AuthContext';
 import {
     Check,
@@ -61,6 +62,7 @@ function AdminProfilesContent() {
     const [statuses, setStatuses] = useState<{ id: number, name: string }[]>([]);
     const [availableActions, setAvailableActions] = useState<any[]>([]);
     const [detail, setDetail] = useState<any>(null);
+    const pending = usePending();
     const [stats, setStats] = useState<ProfileStats | null>(null);
     const [search, setSearch] = useState('');
     const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean, title: string, message: string, action: () => void }>({
@@ -347,7 +349,8 @@ function AdminProfilesContent() {
                                                                     title: `Confirm ${action.label.toLowerCase()}`,
                                                                     message: `Are you sure you want to ${action.label.toLowerCase()} this profile?`,
                                                                     action: () => {
-                                                                        handleStatusUpdate(profile.id, (action.code === 'ACTIVATE' || action.code === 'REACTIVATE') ? 'ACTIVE' : 'INACTIVE');
+                                                                        pending.run(`status-${profile.id}`, () =>
+                                                                            handleStatusUpdate(profile.id, (action.code === 'ACTIVATE' || action.code === 'REACTIVATE') ? 'ACTIVE' : 'INACTIVE'));
                                                                         setConfirmModal(prev => ({ ...prev, isOpen: false }));
                                                                     }
                                                                 });
@@ -370,7 +373,8 @@ function AdminProfilesContent() {
                                                 ))}
 
                                                 <button
-                                                    onClick={() => handleToggleVerification(profile.id, profile.verified)}
+                                                    onClick={() => pending.run(`verify-${profile.id}`, () => handleToggleVerification(profile.id, profile.verified))}
+                                                    disabled={pending.isPending(`verify-${profile.id}`)}
                                                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${profile.verified ? 'text-success hover:bg-success-subtle' : 'text-faint hover:bg-surface-muted hover:text-foreground'}`}
                                                     title={profile.verified ? 'Revoke verification' : 'Verify profile'}
                                                     aria-label={`${profile.verified ? 'Revoke verification for' : 'Verify'} ${profile.fullName}`}
@@ -454,7 +458,8 @@ function AdminProfilesContent() {
                             Cancel
                         </button>
                         <button
-                            onClick={() => confirmModal.action()}
+                            onClick={() => pending.run('confirm', async () => confirmModal.action())}
+                            disabled={pending.isPending('confirm')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                         >
                             Confirm

@@ -54,11 +54,12 @@ public class ProfileServiceImpl implements ProfileService {
 
                 var user = userService.getUserByEmailOrThrow(userEmail);
 
-                // Start: Refactored to prevent duplicate profiles
-                if (bioDataRepo.findByUser_Email(userEmail).isPresent()) {
-                        throw new BadRequestException("Profile already exists. Please use update instead.");
+                // Sending the form again updates the one profile instead of failing or adding another.
+                var existing = bioDataRepo.findByUser_Email(userEmail);
+                if (existing.isPresent()) {
+                        updateBioDataFields(existing.get(), request);
+                        return bioDataRepo.save(existing.get());
                 }
-                // End: Refactored
 
                 MembershipStatus pendingStatus = membershipStatusRepo.findByName("PENDING")
                                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -250,7 +251,7 @@ public class ProfileServiceImpl implements ProfileService {
         @Override
         @Transactional
         public PhotoRequest requestPhotoAccess(Long profileId, String requesterEmail) {
-                var existing = photoRequestRepo.findByRequesterEmailAndTargetBioDataId(requesterEmail, profileId);
+                var existing = photoRequestRepo.findFirstByRequesterEmailAndTargetBioDataId(requesterEmail, profileId);
                 if (existing.isPresent()) {
                         return existing.get();
                 }
@@ -361,7 +362,7 @@ public class ProfileServiceImpl implements ProfileService {
                                 if (requesterEmail.equals(bioData.getUser().getEmail())) {
                                         hasApprovedRequest = true;
                                 } else {
-                                        var request = photoRequestRepo.findByRequesterEmailAndTargetBioDataId(requesterEmail,
+                                        var request = photoRequestRepo.findFirstByRequesterEmailAndTargetBioDataId(requesterEmail,
                                                         bioData.getId());
                                         if (request.isPresent() && request.get().getStatus() == PhotoRequest.RequestStatus.APPROVED) {
                                                 hasApprovedRequest = true;

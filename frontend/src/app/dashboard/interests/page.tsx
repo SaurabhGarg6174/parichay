@@ -13,7 +13,7 @@ const BADGE = {
 };
 
 export default function InterestsPage() {
-    const { received, sent, loading, respond } = useInterests();
+    const { received, sent, loading, respond, isResponding } = useInterests();
     const [tab, setTab] = useState<'received' | 'sent'>('received');
     const items: InterestItem[] = tab === 'received' ? received : sent;
     const waiting = received.filter((i) => i.status === 'PENDING').length;
@@ -76,12 +76,14 @@ export default function InterestsPage() {
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => respond(item.id, 'ACCEPTED')}
+                                        disabled={isResponding(item.id)}
                                         className="rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-primary-hover"
                                     >
                                         Accept
                                     </button>
                                     <button
                                         onClick={() => respond(item.id, 'DECLINED')}
+                                        disabled={isResponding(item.id)}
                                         className="rounded-lg border border-border-strong px-3.5 py-2 text-[13px] font-semibold text-foreground hover:bg-surface-hover"
                                     >
                                         Decline

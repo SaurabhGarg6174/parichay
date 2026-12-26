@@ -19,6 +19,7 @@ import {
 import { useRouter } from 'next/navigation';
 import Modal from '@/components/Modal';
 import { useToast } from '@/context/ToastContext';
+import { usePending } from '@/lib/usePending';
 
 interface User {
     id: number;
@@ -79,6 +80,8 @@ export default function AdminUsersPage() {
         }
     }, [fetchUsers, user]);
 
+    const pending = usePending();
+
     const handleToggleStatus = async (userId: number, currentEnabled: boolean) => {
         setConfirmModal({
             isOpen: true,
@@ -119,8 +122,12 @@ export default function AdminUsersPage() {
         });
     };
 
-    const handleCreateUser = async (e: React.FormEvent) => {
+    const handleCreateUser = (e: React.FormEvent) => {
         e.preventDefault();
+        pending.run('submitCreateUser', submitCreateUser);
+    };
+
+    const submitCreateUser = async () => {
         try {
             const res = await api.post('/admin/users', createModal.user);
             if (res.data?.success) {
@@ -135,8 +142,12 @@ export default function AdminUsersPage() {
         }
     };
 
-    const handleUpdateUser = async (e: React.FormEvent) => {
+    const handleUpdateUser = (e: React.FormEvent) => {
         e.preventDefault();
+        pending.run('submitUpdateUser', submitUpdateUser);
+    };
+
+    const submitUpdateUser = async () => {
         if (!editModal.user) return;
         try {
             const res = await api.put(`/admin/users/${editModal.user.id}`, editModal.user);
@@ -356,7 +367,8 @@ export default function AdminUsersPage() {
                             Cancel
                         </button>
                         <button
-                            onClick={() => confirmModal.action()}
+                            onClick={() => pending.run('confirm', async () => confirmModal.action())}
+                            disabled={pending.isPending('confirm')}
                             className={`rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-colors ${confirmModal.title.toLowerCase().includes('delete') ? 'bg-danger hover:opacity-90' : 'bg-primary hover:bg-primary-hover'}`}
                         >
                             Confirm
@@ -390,6 +402,7 @@ export default function AdminUsersPage() {
                         <button
                             type="submit"
                             form="edit-user-form"
+                            disabled={pending.isPending('submitUpdateUser')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                         >
                             Save changes
@@ -450,6 +463,7 @@ export default function AdminUsersPage() {
                         <button
                             type="submit"
                             form="create-user-form"
+                            disabled={pending.isPending('submitCreateUser')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                         >
                             Create account

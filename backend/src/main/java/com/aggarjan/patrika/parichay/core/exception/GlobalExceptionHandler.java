@@ -1,6 +1,7 @@
 package com.aggarjan.patrika.parichay.core.exception;
 
 import com.aggarjan.patrika.parichay.core.payload.ApiResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,6 +32,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<Void>> handleBadRequestException(BadRequestException ex) {
         return new ResponseEntity<>(ApiResponse.error(ex.getMessage(), "Bad Request"), HttpStatus.BAD_REQUEST);
+    }
+
+    /** Two identical requests at once: the database lets only the first one in. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicate(DataIntegrityViolationException ex) {
+        logger.warn("Rejected by a database constraint: {}", ex.getMostSpecificCause().getMessage());
+        return new ResponseEntity<>(ApiResponse.error("This was already saved. Refresh the page.", "Conflict"),
+                HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(BadCredentialsException.class)
