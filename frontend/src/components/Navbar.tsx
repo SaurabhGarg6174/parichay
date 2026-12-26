@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import NotificationBell from './NotificationBell';
 import { useState } from 'react';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -91,12 +92,14 @@ export default function Navbar() {
                     <div className="hidden items-center gap-1 md:flex">
                         {user && <NavLinks />}
                         <AuthLinks />
+                        {user && <NotificationBell />}
                         <div className="mx-2 h-5 w-px bg-border" />
                         <ThemeToggle />
                     </div>
 
                     {/* Mobile menu button */}
                     <div className="flex items-center gap-2 md:hidden">
+                        {user && <NotificationBell />}
                         <ThemeToggle />
                         <button
                             onClick={toggleMenu}

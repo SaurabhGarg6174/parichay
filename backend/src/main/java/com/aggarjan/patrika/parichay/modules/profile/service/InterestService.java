@@ -2,13 +2,12 @@ package com.aggarjan.patrika.parichay.modules.profile.service;
 
 import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.core.exception.ResourceNotFoundException;
-import com.aggarjan.patrika.parichay.modules.auth.service.EmailService;
+import com.aggarjan.patrika.parichay.modules.notification.service.NotificationService;
 import com.aggarjan.patrika.parichay.modules.profile.model.BioData;
 import com.aggarjan.patrika.parichay.modules.profile.model.Interest;
 import com.aggarjan.patrika.parichay.modules.profile.repository.BioDataRepo;
 import com.aggarjan.patrika.parichay.modules.profile.repository.InterestRepo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,10 +28,7 @@ public class InterestService {
     private final InterestRepo interests;
     private final BioDataRepo bioDataRepo;
     private final ProfileService profileService;
-    private final EmailService emailService;
-
-    @Value("${app.frontend.base-url}")
-    private String frontendBaseUrl;
+    private final NotificationService notificationService;
 
     @Transactional
     public void send(Long receiverId, String email) {
@@ -109,9 +105,8 @@ public class InterestService {
                 interest.getReceiver().getFullName() + " has accepted your interest on Parichay.");
     }
 
-    private void notify(BioData to, String subject, String message) {
-        emailService.send(to.getUser().getEmail(), subject,
-                message + "\n\nSee it here: " + frontendBaseUrl + "/dashboard/interests");
+    private void notify(BioData to, String title, String message) {
+        notificationService.notify(to.getUser(), title, message, "/dashboard/interests");
     }
 
     private static boolean isActive(BioData bioData) {

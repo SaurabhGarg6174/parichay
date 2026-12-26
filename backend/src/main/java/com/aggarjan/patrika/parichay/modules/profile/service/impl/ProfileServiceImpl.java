@@ -17,6 +17,7 @@ import com.aggarjan.patrika.parichay.modules.profile.service.ProfileService;
 import com.aggarjan.patrika.parichay.modules.auth.service.UserService;
 import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.core.exception.ResourceNotFoundException;
+import com.aggarjan.patrika.parichay.modules.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,6 +44,7 @@ public class ProfileServiceImpl implements ProfileService {
         private final BioDataRepo bioDataRepo;
         private final PhotoRequestRepo photoRequestRepo;
         private final ShortlistRepo shortlistRepo;
+        private final NotificationService notificationService;
         private final SuccessStoryRepo successStoryRepo;
 
         @Override
@@ -128,6 +132,9 @@ public class ProfileServiceImpl implements ProfileService {
                 bioData.setMembershipExpiresAt(from.plusDays(days));
                 bioData.setMembershipStatus(activeStatus);
                 bioDataRepo.save(bioData);
+                notificationService.notify(bioData.getUser(), "Your membership is active",
+                                "Your membership is active until " + bioData.getMembershipExpiresAt().format(DATE) + ".",
+                                "/dashboard/payment/memberships");
         }
 
         @Override
@@ -144,8 +151,18 @@ public class ProfileServiceImpl implements ProfileService {
                 }
                 MembershipStatus pending = membershipStatusRepo.findByName("PENDING")
                                 .orElseThrow(() -> new ResourceNotFoundException("Status 'PENDING' not found"));
-                expired.forEach(b -> b.setMembershipStatus(pending));
+                expired.forEach(b -> {
+                        b.setMembershipStatus(pending);
+                        notificationService.notify(b.getUser(), "Your membership has expired",
+                                        "Renew to appear in matches again.", "/dashboard/payment/memberships");
+                });
                 log.info("Expired {} memberships", expired.size());
+        }
+
+        private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
+
+        private String nameOf(String email) {
+                return bioDataRepo.findByUser_Email(email).map(BioData::getFullName).orElse("A member");
         }
 
         private static LocalDate today() {
@@ -168,8 +185,16 @@ public class ProfileServiceImpl implements ProfileService {
                 if ("ACTIVE".equals(status.getName()) && (expiry == null || !expiry.isAfter(today()))) {
                         bioData.setMembershipExpiresAt(today().plusDays(MembershipPlan.YEARLY.days()));
                 }
+                boolean approved = "ACTIVE".equals(status.getName())
+                                && (bioData.getMembershipStatus() == null
+                                                || !"ACTIVE".equals(bioData.getMembershipStatus().getName()));
                 bioData.setMembershipStatus(status);
-                return bioDataRepo.save(bioData);
+                BioData saved = bioDataRepo.save(bioData);
+                if (approved) {
+                        notificationService.notify(saved.getUser(), "Your profile is approved",
+                                        "Your profile is now visible to matches.", "/dashboard/matches");
+                }
+                return saved;
         }
 
         @Override
@@ -234,7 +259,11 @@ public class ProfileServiceImpl implements ProfileService {
                                 .targetBioDataId(profileId)
                                 .status(PhotoRequest.RequestStatus.PENDING)
                                 .build();
-                return photoRequestRepo.save(request);
+                PhotoRequest saved = photoRequestRepo.save(request);
+                bioDataRepo.findById(profileId).ifPresent(target -> notificationService.notify(target.getUser(),
+                                "New photo request",
+                                nameOf(requesterEmail) + " would like to see your photo.", "/dashboard/profile"));
+                return saved;
         }
 
         @Override
@@ -246,8 +275,16 @@ public class ProfileServiceImpl implements ProfileService {
                                                 .map(own -> own.getId().equals(r.getTargetBioDataId()))
                                                 .orElse(false))
                                 .orElseThrow(() -> new ResourceNotFoundException("Photo request not found"));
-                request.setStatus(PhotoRequest.RequestStatus.valueOf(status.toUpperCase()));
-                return photoRequestRepo.save(request);
+                var answer = PhotoRequest.RequestStatus.valueOf(status.toUpperCase());
+                boolean newlyApproved = answer == PhotoRequest.RequestStatus.APPROVED && request.getStatus() != answer;
+                request.setStatus(answer);
+                PhotoRequest saved = photoRequestRepo.save(request);
+                if (newlyApproved) {
+                        notificationService.notify(userService.getUserByEmailOrThrow(request.getRequesterEmail()),
+                                        "Photo request approved", nameOf(ownerEmail) + " has shown you their photo.",
+                                        "/dashboard/matches/" + request.getTargetBioDataId());
+                }
+                return saved;
         }
 
         @Override

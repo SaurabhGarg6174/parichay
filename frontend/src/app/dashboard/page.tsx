@@ -17,6 +17,7 @@ import {
     Search,
 } from 'lucide-react';
 import Link from 'next/link';
+import NotificationList, { NotificationItem } from '@/components/NotificationList';
 
 // Stats for Admin
 interface AdminStats {
@@ -232,6 +233,11 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
 
     const statusInfo = getStatusInfo(status);
 
+    const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+    useEffect(() => {
+        api.get('/notifications').then((res) => setNotifications(res.data?.data?.items || [])).catch(() => {});
+    }, []);
+
     const [shortlist, setShortlist] = useState<{ id: number; fullName: string; familyCity?: string }[]>([]);
     useEffect(() => {
         api.get('/profiles/shortlist').then((res) => setShortlist(res.data?.data || [])).catch(() => {});
@@ -339,11 +345,13 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                         <Bell className="h-4 w-4 text-muted-foreground" aria-hidden />
                         <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
                     </div>
-                    <div className="px-5 py-4">
-                        <p className="text-[13px] font-semibold text-foreground">Welcome to Parichay</p>
-                        <p className="mt-1 text-[12.5px] text-muted-foreground">Your account has been created successfully. Complete your bio-data to get discovered.</p>
-                        <p className="mt-2 text-[11.5px] text-faint">Just now</p>
-                    </div>
+                    {notifications.length === 0 ? (
+                        <p className="px-5 py-4 text-[12.5px] text-muted-foreground">
+                            Nothing yet. Interests, photo requests and membership updates appear here.
+                        </p>
+                    ) : (
+                        <NotificationList items={notifications.slice(0, 4)} />
+                    )}
                 </div>
 
                 <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
