@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
+import { toUploadableImage } from '@/lib/image';
 import { useAuth } from '@/context/AuthContext';
 import { CheckCircle, Pencil, User as UserIcon, Calendar, ChevronLeft, ChevronRight, FileDown, Camera, Clock, QrCode, Share2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
@@ -261,18 +262,20 @@ export default function ProfilePage() {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const formDataFile = new FormData();
-        formDataFile.append('file', file);
+        // Lets the same file be picked again after an error.
+        e.target.value = '';
 
         try {
             setPopup({ show: true, message: 'Uploading image...', type: 'success' });
+            const formDataFile = new FormData();
+            formDataFile.append('file', await toUploadableImage(file));
             const res = await api.post('/files', formDataFile);
             if (res.data?.data) {
                 setFormData(prev => ({ ...prev, photoUrl: res.data.data }));
                 setPopup({ show: true, message: 'Image uploaded successfully!', type: 'success' });
             }
         } catch (err: any) {
-            const errorMessage = err.response?.data?.message || 'Failed to upload image';
+            const errorMessage = err.response?.data?.message || err.message || 'Failed to upload image';
             setPopup({ show: true, message: errorMessage, type: 'error' });
         }
     };
@@ -354,11 +357,11 @@ export default function ProfilePage() {
                                         )}
                                         <label className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/photo:opacity-100">
                                             <Camera className="h-5 w-5 text-white" aria-hidden />
-                                            <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                                            <input type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleFileChange} />
                                         </label>
                                     </div>
                                     <div className="flex-1 space-y-3">
-                                        <p className="text-[12.5px] text-muted-foreground">JPG or PNG. A clear, recent photo works best.</p>
+                                        <p className="text-[12.5px] text-muted-foreground">Any photo, including iPhone HEIC. A clear, recent photo works best.</p>
                                         <label htmlFor="isPhotoHidden" className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5">
                                             <input
                                                 type="checkbox"

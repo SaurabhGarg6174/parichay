@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -27,16 +28,13 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw new BadRequestException("File is empty");
         }
 
+        // Decided from the content: the name and content type are whatever the client says.
+        String extension = imageExtension(file);
+
         try {
             Path uploadPath = Paths.get(uploadDir);
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
-            }
-
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
             }
 
             String newFilename = UUID.randomUUID().toString() + extension;
@@ -48,5 +46,35 @@ public class FileStorageServiceImpl implements FileStorageService {
             log.error("Failed to store file", e);
             throw new RuntimeException("Failed to upload file: " + e.getMessage(), e);
         }
+    }
+
+    private static String imageExtension(MultipartFile file) {
+        try (InputStream in = file.getInputStream()) {
+            byte[] head = in.readNBytes(12);
+            if (startsWith(head, 0, 0xFF, 0xD8, 0xFF)) {
+                return ".jpg";
+            }
+            if (startsWith(head, 0, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) {
+                return ".png";
+            }
+            if (startsWith(head, 0, 'R', 'I', 'F', 'F') && startsWith(head, 8, 'W', 'E', 'B', 'P')) {
+                return ".webp";
+            }
+        } catch (IOException e) {
+            throw new BadRequestException("Could not read the file");
+        }
+        throw new BadRequestException("Only JPG, PNG or WebP images can be uploaded");
+    }
+
+    private static boolean startsWith(byte[] data, int offset, int... signature) {
+        if (data.length < offset + signature.length) {
+            return false;
+        }
+        for (int i = 0; i < signature.length; i++) {
+            if (data[offset + i] != (byte) signature[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 }
