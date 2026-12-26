@@ -117,6 +117,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         private void registerFailedLoginAttempt(String email) {
                 repository.findByEmail(email).ifPresent(user -> {
+                        // A lock that has run out starts a fresh count, or one typo would lock the account again.
+                        if (user.getLockedUntil() != null && user.getLockedUntil().isBefore(LocalDateTime.now())) {
+                                user.setFailedLoginAttempts(0);
+                                user.setLockedUntil(null);
+                        }
                         int attempts = user.getFailedLoginAttempts() + 1;
                         user.setFailedLoginAttempts(attempts);
                         if (attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
@@ -228,6 +233,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
                 User user = resetToken.getUser();
                 user.setPassword(passwordEncoder.encode(request.newPassword()));
+                // The owner has proved control of the email, so lift any lock from wrong guesses.
+                user.setFailedLoginAttempts(0);
+                user.setLockedUntil(null);
                 repository.save(user);
 
                 passwordResetTokenRepository.delete(resetToken);
