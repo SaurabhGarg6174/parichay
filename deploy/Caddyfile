@@ -1,0 +1,19 @@
+{$DOMAIN} {
+	encode gzip
+
+	# Uploaded files share the app's origin, so never let them run scripts.
+	handle /uploads/* {
+		header Content-Security-Policy "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+		header X-Content-Type-Options nosniff
+		reverse_proxy backend:8081
+	}
+
+	@backend path /api/* /actuator/health
+	handle @backend {
+		reverse_proxy backend:8081
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
