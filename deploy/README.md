@@ -59,7 +59,7 @@ docker compose start backend
 unset AIVEN_URI
 ```
 
-Uploaded photos cannot be moved (Render has already deleted them). Upload again.
+Photos are stored in the database, so this moves them too.
 
 ## 6. Make a user an admin
 
@@ -79,9 +79,8 @@ docker compose exec db psql -U parichay -d parichay_db -c \
 # Update to the latest code
 git pull && docker compose up -d --build
 
-# Back up database and photos (copy the files off the server)
+# Back up everything, photos included (copy the file off the server)
 docker compose exec -T db pg_dump -U parichay parichay_db | gzip > db-$(date +%F).sql.gz
-docker compose cp backend:/app/uploads ./uploads-$(date +%F)
 ```
 
 `docker compose down` keeps your data. `docker compose down -v` deletes it.

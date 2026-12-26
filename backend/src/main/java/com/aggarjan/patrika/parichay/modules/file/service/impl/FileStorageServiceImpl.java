@@ -2,50 +2,46 @@ package com.aggarjan.patrika.parichay.modules.file.service.impl;
 
 import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.modules.file.service.FileStorageService;
+import com.aggarjan.patrika.parichay.modules.file.model.StoredImage;
+import com.aggarjan.patrika.parichay.modules.file.repository.StoredImageRepo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class FileStorageServiceImpl implements FileStorageService {
 
-    @Value("${file.upload.dir:uploads}")
-    private String uploadDir;
+    private final StoredImageRepo images;
 
     @Override
     public String store(MultipartFile file) {
         if (file.isEmpty()) {
             throw new BadRequestException("File is empty");
         }
+        // The app resizes photos well below this; the limit protects the database.
+        if (file.getSize() > StoredImage.MAX_BYTES) {
+            throw new BadRequestException("Image must be smaller than 2 MB");
+        }
 
         // Decided from the content: the name and content type are whatever the client says.
         String extension = imageExtension(file);
+        String name = UUID.randomUUID() + extension;
+        String contentType = "image/" + (extension.equals(".jpg") ? "jpeg" : extension.substring(1));
 
         try {
-            Path uploadPath = Paths.get(uploadDir);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            String newFilename = UUID.randomUUID().toString() + extension;
-            Path filePath = uploadPath.resolve(newFilename);
-            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-            return "/uploads/" + newFilename;
+            images.save(new StoredImage(name, contentType, file.getBytes()));
         } catch (IOException e) {
-            log.error("Failed to store file", e);
-            throw new RuntimeException("Failed to upload file: " + e.getMessage(), e);
+            log.error("Failed to read upload", e);
+            throw new BadRequestException("Could not read the file");
         }
+        return "/uploads/" + name;
     }
 
     private static String imageExtension(MultipartFile file) {
