@@ -100,6 +100,9 @@ public class BioData extends BaseEntity {
         this.isPhotoHidden = photoHidden;
     }
 
+    /** First day the paid membership no longer applies. */
+    private LocalDate membershipExpiresAt;
+
     @Transient
     @Builder.Default
     private boolean sameGotra = false;

@@ -12,6 +12,11 @@ public interface BioDataRepo extends JpaRepository<BioData, Long>, JpaSpecificat
 
         long countByMembershipStatus_Name(String name);
 
+        java.util.List<BioData> findByMembershipStatus_NameAndMembershipExpiresAtIsNull(String statusName);
+
+        java.util.List<BioData> findByMembershipStatus_NameAndMembershipExpiresAtLessThanEqual(String statusName,
+                        java.time.LocalDate date);
+
         Optional<BioData> findByUser_Id(Long userId);
 
         Optional<BioData> findByUser_Email(String email);

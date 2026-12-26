@@ -277,54 +277,6 @@ export default function ProfilePage() {
         }
     };
 
-    const handleMakePayment = async () => {
-        try {
-            setPopup({ show: true, message: 'Initiating payment...', type: 'success' });
-            const { data } = await api.post('/payments', { amount: 500, currency: 'INR' });
-            const orderId = data.data.orderId;
-            closePopup();
-
-            const options = {
-                key: 'rzp_test_SVATz6ya6yetjJ',
-                amount: 500 * 100,
-                currency: "INR",
-                name: "Parichay",
-                description: "Membership Fee",
-                order_id: orderId,
-                handler: async function (response: any) {
-                    try {
-                        setPopup({ show: true, message: 'Verifying payment...', type: 'success' });
-                        await api.post(`/payments/${response.razorpay_order_id}/verify`, {
-                            paymentId: response.razorpay_payment_id,
-                            razorpaySignature: response.razorpay_signature
-                        });
-                        setPopup({ show: true, message: 'Payment Successful & profile activated!', type: 'success' });
-                        loadProfile();
-                    } catch (err: any) {
-                        setPopup({ show: true, message: err.response?.data?.message || 'Payment verification failed', type: 'error' });
-                    }
-                },
-                prefill: {
-                    name: profile?.fullName || "",
-                    email: user?.email || "",
-                    contact: profile?.contactNumber || ""
-                },
-                theme: {
-                    color: "#C62828"
-                }
-            };
-
-            const rzp = new (window as any).Razorpay(options);
-            rzp.on('payment.failed', function (response: any) {
-                setPopup({ show: true, message: response.error.description || 'Payment Failed', type: 'error' });
-            });
-            rzp.open();
-
-        } catch (err: any) {
-            setPopup({ show: true, message: err.response?.data?.message || 'Failed to initiate payment', type: 'error' });
-        }
-    };
-
     if (loading) {
         return (
             <div className="flex min-h-[400px] items-center justify-center">

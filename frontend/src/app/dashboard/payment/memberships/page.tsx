@@ -111,6 +111,7 @@ export default function MembershipsPage() {
                     <CheckCircle className="h-4.5 w-4.5 shrink-0 text-success" aria-hidden />
                     <p className="text-[13px] text-foreground">
                         <span className="font-semibold">Premium membership active.</span> You have full access to all premium features and contact details.
+                        {profile.membershipExpiresAt && ` Valid until ${new Date(profile.membershipExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.`}
                     </p>
                 </div>
             )}
@@ -153,9 +154,9 @@ export default function MembershipsPage() {
                 <div className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-card">
                     <h3 className="text-[13px] font-semibold text-foreground">Monthly</h3>
                     <p className="mt-2 text-[26px] font-semibold tracking-tight text-foreground tabular-nums">
-                        ₹300 <span className="text-[12.5px] font-medium text-faint">/ month</span>
+                        ₹300 <span className="text-[12.5px] font-medium text-faint">/ 30 days</span>
                     </p>
-                    <p className="mt-0.5 text-[12.5px] text-muted-foreground">Full access, month to month.</p>
+                    <p className="mt-0.5 text-[12.5px] text-muted-foreground">Full access for 30 days.</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
                         {['View contact details', 'Express interest', 'Priority support', 'Premium badge'].map((feature) => (
                             <li key={feature} className="flex items-start gap-2 text-[13px] text-muted-foreground">
@@ -179,7 +180,7 @@ export default function MembershipsPage() {
                     </span>
                     <h3 className="text-[13px] font-semibold text-foreground">Yearly</h3>
                     <p className="mt-2 text-[26px] font-semibold tracking-tight text-foreground tabular-nums">
-                        ₹1,200 <span className="text-[12.5px] font-medium text-faint">/ year</span>
+                        ₹1,200 <span className="text-[12.5px] font-medium text-faint">/ 365 days</span>
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">Everything in Monthly, for a full year.</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">

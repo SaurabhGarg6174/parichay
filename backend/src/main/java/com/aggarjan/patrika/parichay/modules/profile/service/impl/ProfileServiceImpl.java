@@ -22,8 +22,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
+
+import com.aggarjan.patrika.parichay.modules.payment.model.MembershipPlan;
 
 @Service
 @Slf4j
@@ -106,7 +110,7 @@ public class ProfileServiceImpl implements ProfileService {
 
         @Override
         @Transactional
-        public void activateProfile(String userEmail) {
+        public void activateProfile(String userEmail, int days) {
                 BioData bioData = bioDataRepo.findByUser_Email(userEmail)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "BioData not found for user: " + userEmail));
@@ -115,8 +119,34 @@ public class ProfileServiceImpl implements ProfileService {
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Status 'ACTIVE' not found"));
 
+                // Renewing early adds to the time already paid for.
+                LocalDate expiry = bioData.getMembershipExpiresAt();
+                LocalDate from = expiry != null && expiry.isAfter(today()) ? expiry : today();
+                bioData.setMembershipExpiresAt(from.plusDays(days));
                 bioData.setMembershipStatus(activeStatus);
                 bioDataRepo.save(bioData);
+        }
+
+        @Override
+        @Transactional
+        public void expireMemberships() {
+                // Members activated before expiry existed get a year from today.
+                bioDataRepo.findByMembershipStatus_NameAndMembershipExpiresAtIsNull("ACTIVE")
+                                .forEach(b -> b.setMembershipExpiresAt(today().plusDays(MembershipPlan.YEARLY.days())));
+
+                var expired = bioDataRepo
+                                .findByMembershipStatus_NameAndMembershipExpiresAtLessThanEqual("ACTIVE", today());
+                if (expired.isEmpty()) {
+                        return;
+                }
+                MembershipStatus pending = membershipStatusRepo.findByName("PENDING")
+                                .orElseThrow(() -> new ResourceNotFoundException("Status 'PENDING' not found"));
+                expired.forEach(b -> b.setMembershipStatus(pending));
+                log.info("Expired {} memberships", expired.size());
+        }
+
+        private static LocalDate today() {
+                return LocalDate.now(ZoneId.of("Asia/Kolkata"));
         }
 
         @Override
@@ -130,6 +160,11 @@ public class ProfileServiceImpl implements ProfileService {
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Status not found with id: " + statusId));
 
+                // An admin activating someone with no paid time left grants a year.
+                LocalDate expiry = bioData.getMembershipExpiresAt();
+                if ("ACTIVE".equals(status.getName()) && (expiry == null || !expiry.isAfter(today()))) {
+                        bioData.setMembershipExpiresAt(today().plusDays(MembershipPlan.YEARLY.days()));
+                }
                 bioData.setMembershipStatus(status);
                 return bioDataRepo.save(bioData);
         }

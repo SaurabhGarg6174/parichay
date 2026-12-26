@@ -25,7 +25,10 @@ public interface ProfileService {
 
     Page<BioData> searchBioData(BioDataSearchRequest request, Pageable pageable, String requesterEmail);
 
-    void activateProfile(String userEmail);
+    void activateProfile(String userEmail, int days);
+
+    /** Moves members whose paid period is over back to payment pending. */
+    void expireMemberships();
 
     BioData updateProfileStatus(Long bioDataId, Long statusId);
 
