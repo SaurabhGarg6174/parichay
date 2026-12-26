@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, LayoutDashboard, Settings, Menu, X } from 'lucide-react';
+import { LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { useState } from 'react';
 
@@ -13,7 +13,6 @@ export default function Navbar() {
     const { user, logout } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const pathname = usePathname();
-    const isAdmin = user?.roles?.includes('ADMIN');
 
     if (AUTH_ROUTES.includes(pathname)) return null;
 
@@ -31,16 +30,6 @@ export default function Navbar() {
                 <LayoutDashboard className="h-4 w-4" aria-hidden />
                 Dashboard
             </Link>
-            {isAdmin && (
-                <Link
-                    href="/admin"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                >
-                    <Settings className="h-4 w-4" aria-hidden />
-                    Admin
-                </Link>
-            )}
         </>
     );
 

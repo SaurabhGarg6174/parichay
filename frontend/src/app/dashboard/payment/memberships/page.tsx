@@ -57,7 +57,7 @@ export default function MembershipsPage() {
                             razorpaySignature: response.razorpay_signature
                         });
                         showToast('Payment Successful! Welcome aboard!', 'success');
-                        window.location.href = "/dashboard/payment/activation";
+                        window.location.href = "/dashboard/payment/memberships";
                     } catch (err: any) {
                         showToast(err.response?.data?.message || 'Payment verification failed', 'error');
                         setProcessingPlan(null);
@@ -112,6 +112,14 @@ export default function MembershipsPage() {
                     <p className="text-[13px] text-foreground">
                         <span className="font-semibold">Premium membership active.</span> You have full access to all premium features and contact details.
                         {profile.membershipExpiresAt && ` Valid until ${new Date(profile.membershipExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.`}
+                    </p>
+                </div>
+            )}
+
+            {profile?.membershipStatus?.name === 'INACTIVE' && (
+                <div className="mb-5 rounded-[10px] border border-danger/40 bg-danger-subtle px-4 py-3">
+                    <p className="text-[13px] text-danger">
+                        <span className="font-semibold">Profile inactive.</span> An administrator has deactivated your profile.
                     </p>
                 </div>
             )}

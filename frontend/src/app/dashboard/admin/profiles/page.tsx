@@ -60,6 +60,7 @@ function AdminProfilesContent() {
     const [totalPages, setTotalPages] = useState(0);
     const [statuses, setStatuses] = useState<{ id: number, name: string }[]>([]);
     const [availableActions, setAvailableActions] = useState<any[]>([]);
+    const [detail, setDetail] = useState<any>(null);
     const [stats, setStats] = useState<ProfileStats | null>(null);
     const [search, setSearch] = useState('');
     const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean, title: string, message: string, action: () => void }>({
@@ -116,6 +117,15 @@ function AdminProfilesContent() {
             fetchProfiles();
         }
     }, [statusFilter, page, search, statuses]);
+
+    const openDetail = async (profileId: number) => {
+        try {
+            const res = await api.get(`/admin/profiles/${profileId}`);
+            setDetail(res.data.data);
+        } catch (error: any) {
+            showToast(error.response?.data?.message || 'Failed to load profile details', 'error');
+        }
+    };
 
     const handleStatusUpdate = async (profileId: number, statusName: string) => {
         try {
@@ -320,13 +330,18 @@ function AdminProfilesContent() {
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
                                             <div className="flex items-center justify-end gap-1">
-                                                {availableActions.map((action) => (
+                                                <button
+                                                    onClick={() => openDetail(profile.id)}
+                                                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+                                                    title="View details"
+                                                    aria-label={`View ${profile.fullName}`}
+                                                >
+                                                    <Eye className="h-4 w-4" aria-hidden />
+                                                </button>
+                                                {availableActions.filter((action) => action.code !== 'VIEW').map((action) => (
                                                     <button
                                                         key={action.code}
                                                         onClick={() => {
-                                                            if (action.code === 'VIEW') {
-                                                                router.push(`/dashboard/admin/profiles/${profile.id}`);
-                                                            } else {
                                                                 setConfirmModal({
                                                                     isOpen: true,
                                                                     title: `Confirm ${action.label.toLowerCase()}`,
@@ -336,7 +351,6 @@ function AdminProfilesContent() {
                                                                         setConfirmModal(prev => ({ ...prev, isOpen: false }));
                                                                     }
                                                                 });
-                                                            }
                                                         }}
                                                         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${action.code === 'REJECT' || action.code === 'DEACTIVATE'
                                                             ? 'text-danger hover:bg-danger-subtle'
@@ -346,7 +360,6 @@ function AdminProfilesContent() {
                                                         title={action.label}
                                                         aria-label={`${action.label} ${profile.fullName}`}
                                                     >
-                                                        {action.code === 'VIEW' && <Eye className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'APPROVE' && <Check className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'REJECT' && <X className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'ACTIVATE' && <Check className="h-4 w-4" aria-hidden />}
@@ -397,6 +410,36 @@ function AdminProfilesContent() {
                     </div>
                 </div>
             </div>
+
+            <Modal isOpen={!!detail} onClose={() => setDetail(null)} title={detail?.fullName || 'Profile'}>
+                {detail && (
+                    <div className="space-y-4">
+                        {detail.photoUrl && (
+                            <img src={`${IMAGE_BASE_URL}${detail.photoUrl}`} alt={detail.fullName} className="h-24 w-24 rounded-lg border border-border object-cover" />
+                        )}
+                        <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+                            {[
+                                ['Gender', detail.gender], ['Marital status', detail.maritalStatus], ['Gotra', detail.gotra],
+                                ['Manglik', detail.isManglik], ['Date of birth', detail.dob], ['Birth time', detail.birthTime],
+                                ['Birth place', detail.birthPlace], ['Height', detail.height], ['Weight', detail.weight],
+                                ['Complexion', detail.complexion], ['Education', detail.education], ['Occupation', detail.occupation],
+                                ['Monthly income', detail.monthlyIncome], ['Spectacles', detail.wearsSpectacles ? 'Yes' : 'No'],
+                                ['Contact', detail.contactNumber], ['Father', detail.fatherName],
+                                ['Father\'s occupation', detail.fatherOccupation], ['Mother', detail.motherName],
+                                ['Mother\'s occupation', detail.motherOccupation],
+                                ['Brothers (married/unmarried)', `${detail.brothersMarried || 0} / ${detail.brothersUnmarried || 0}`],
+                                ['Sisters (married/unmarried)', `${detail.sistersMarried || 0} / ${detail.sistersUnmarried || 0}`],
+                                ['Address', [detail.familyAddress, detail.familyCity, detail.familyState].filter(Boolean).join(', ')],
+                            ].map(([label, value]) => (
+                                <div key={label as string}>
+                                    <dt className="text-[11.5px] text-faint">{label}</dt>
+                                    <dd className="text-[13px] font-medium text-foreground">{value || 'Not specified'}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                )}
+            </Modal>
 
             <Modal
                 isOpen={confirmModal.isOpen}

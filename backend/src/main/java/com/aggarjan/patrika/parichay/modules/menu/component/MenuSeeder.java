@@ -1,76 +1,44 @@
 package com.aggarjan.patrika.parichay.modules.menu.component;
 
 import com.aggarjan.patrika.parichay.modules.menu.model.Menu;
-import com.aggarjan.patrika.parichay.modules.menu.model.SubMenu;
 import com.aggarjan.patrika.parichay.modules.menu.repository.MenuRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
-// @Component
+@Component
 @RequiredArgsConstructor
 public class MenuSeeder implements CommandLineRunner {
 
     private final MenuRepository menuRepository;
 
     @Override
-    public void run(String... args) throws Exception {
-        if (menuRepository.count() < 4) { // Re-seed if new menus are missing
+    public void run(String... args) {
+        List<Menu> wanted = List.of(
+                menu("Home", "/dashboard", "Home", 1, "USER", "ADMIN"),
+                menu("Matches", "/dashboard/matches", "Heart", 2, "USER"),
+                menu("My Bio-Data", "/dashboard/profile", "User", 3, "USER"),
+                menu("Membership", "/dashboard/payment/memberships", "CreditCard", 4, "USER"),
+                menu("Review Profiles", "/dashboard/admin/profiles", "ShieldCheck", 5, "ADMIN"),
+                menu("Users", "/dashboard/admin/users", "Users", 6, "ADMIN"),
+                menu("Business Directory", "/dashboard/business-directory", "Store", 7, "USER", "ADMIN"));
+
+        // Menus live in the database, so rewrite them whenever this list changes.
+        if (!signature(menuRepository.findAllByOrderByOrderIndexAsc()).equals(signature(wanted))) {
             menuRepository.deleteAll();
-
-            Menu dashboardMenu = Menu.builder()
-                    .title("Dashboard")
-                    .path("/dashboard")
-                    .icon("Home")
-                    .orderIndex(1)
-                    .roles(List.of("USER", "ADMIN"))
-                    .build();
-            
-            Menu adminMenu = Menu.builder()
-                    .title("Admin Management")
-                    .icon("Settings")
-                    .orderIndex(2)
-                    .roles(List.of("ADMIN"))
-                    .build();
-            adminMenu.addSubMenu(SubMenu.builder().title("Review Profiles").path("/dashboard/admin/profiles").orderIndex(1).build());
-            adminMenu.addSubMenu(SubMenu.builder().title("User Management").path("/dashboard/admin/users").orderIndex(2).build());
-
-            Menu profileMenu = Menu.builder()
-                    .title("Profile Management")
-                    .icon("User")
-                    .orderIndex(3)
-                    .roles(List.of("USER"))
-                    .build();
-
-            profileMenu.addSubMenu(
-                    SubMenu.builder().title("My Bio-Data").path("/dashboard/profile").orderIndex(1).build());
-            profileMenu.addSubMenu(SubMenu.builder().title("Matches").path("/dashboard/matches").orderIndex(2).build());
-
-            Menu paymentMenu = Menu.builder()
-                    .title("Payment")
-                    .icon("CreditCard")
-                    .orderIndex(4)
-                    .roles(List.of("USER"))
-                    .build();
-
-            paymentMenu.addSubMenu(
-                    SubMenu.builder().title("Activation Status").path("/dashboard/payment/activation").orderIndex(1)
-                            .build());
-            paymentMenu.addSubMenu(
-                    SubMenu.builder().title("Memberships").path("/dashboard/payment/memberships").orderIndex(2)
-                            .build());
-
-            Menu settingsMenu = Menu.builder()
-                    .title("Settings")
-                    .path("/dashboard/settings")
-                    .icon("Settings")
-                    .orderIndex(5)
-                    .roles(List.of("USER", "ADMIN"))
-                    .build();
-
-            menuRepository.saveAll(List.of(dashboardMenu, adminMenu, profileMenu, paymentMenu, settingsMenu));
+            menuRepository.saveAll(wanted);
         }
+    }
+
+    private static Menu menu(String title, String path, String icon, int order, String... roles) {
+        return Menu.builder().title(title).path(path).icon(icon).orderIndex(order)
+                .roles(new ArrayList<>(List.of(roles))).build();
+    }
+
+    private static List<String> signature(List<Menu> menus) {
+        return menus.stream().map(m -> m.getTitle() + "|" + m.getPath() + "|" + m.getIcon()).toList();
     }
 }

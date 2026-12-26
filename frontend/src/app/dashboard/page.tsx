@@ -232,6 +232,11 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
 
     const statusInfo = getStatusInfo(status);
 
+    const [shortlist, setShortlist] = useState<{ id: number; fullName: string; familyCity?: string }[]>([]);
+    useEffect(() => {
+        api.get('/profiles/shortlist').then((res) => setShortlist(res.data?.data || [])).catch(() => {});
+    }, []);
+
     const quickActions = [
         { href: '/dashboard/profile', icon: FileText, label: profile ? 'Update bio-data' : 'Create bio-data' },
         { href: '/dashboard/matches', icon: Search, label: 'Search matches' },
@@ -284,14 +289,27 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                             View all
                         </Link>
                     </div>
-                    <div className="flex items-center gap-3 px-5 py-4">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-subtle">
-                            <Heart className="h-4.5 w-4.5 text-primary" aria-hidden />
-                        </span>
-                        <p className="text-[13px] text-muted-foreground">
-                            Profiles you shortlist while browsing matches appear here for quick comparison.
-                        </p>
-                    </div>
+                    {shortlist.length === 0 ? (
+                        <div className="flex items-center gap-3 px-5 py-4">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-subtle">
+                                <Heart className="h-4.5 w-4.5 text-primary" aria-hidden />
+                            </span>
+                            <p className="text-[13px] text-muted-foreground">
+                                Profiles you shortlist while browsing matches appear here for quick comparison.
+                            </p>
+                        </div>
+                    ) : (
+                        <ul className="divide-y divide-border px-5">
+                            {shortlist.slice(0, 5).map((p) => (
+                                <li key={p.id}>
+                                    <Link href={`/dashboard/matches/${p.id}`} className="flex justify-between gap-3 py-2.5 text-[13px] hover:text-primary">
+                                        <span className="font-semibold">{p.fullName}</span>
+                                        <span className="text-muted-foreground">{p.familyCity}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
 
                 {/* Quick actions */}

@@ -45,4 +45,10 @@ public interface ProfileService {
     List<PhotoRequest> getIncomingPhotoRequests(String ownerEmail);
 
     List<SuccessStory> getAllSuccessStories();
+
+    void addToShortlist(Long bioDataId, String email);
+
+    void removeFromShortlist(Long bioDataId, String email);
+
+    java.util.List<com.aggarjan.patrika.parichay.modules.profile.model.BioData> getShortlist(String email);
 }

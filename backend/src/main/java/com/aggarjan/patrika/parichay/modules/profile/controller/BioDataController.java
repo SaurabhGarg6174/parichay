@@ -114,6 +114,25 @@ public class BioDataController {
                                 .body(qrCode);
         }
 
+        @GetMapping("/shortlist")
+        public ResponseEntity<ApiResponse<List<BioData>>> getShortlist(java.security.Principal principal) {
+                return ResponseEntity.ok(ApiResponse.success(profileService.getShortlist(principal.getName()),
+                                "Shortlist fetched successfully"));
+        }
+
+        @PutMapping("/{id}/shortlist")
+        public ResponseEntity<ApiResponse<Void>> addToShortlist(@PathVariable Long id, java.security.Principal principal) {
+                profileService.addToShortlist(id, principal.getName());
+                return ResponseEntity.ok(ApiResponse.success(null, "Added to shortlist"));
+        }
+
+        @DeleteMapping("/{id}/shortlist")
+        public ResponseEntity<ApiResponse<Void>> removeFromShortlist(@PathVariable Long id,
+                        java.security.Principal principal) {
+                profileService.removeFromShortlist(id, principal.getName());
+                return ResponseEntity.ok(ApiResponse.success(null, "Removed from shortlist"));
+        }
+
         @GetMapping("/success-stories")
         public ResponseEntity<ApiResponse<List<SuccessStory>>> getSuccessStories() {
                 return ResponseEntity.ok(ApiResponse.success(profileService.getAllSuccessStories(),

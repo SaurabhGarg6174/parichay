@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { Suspense, useEffect, useState, useCallback } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -64,7 +65,10 @@ const FILTER_LABELS: Record<keyof SearchFilters, string> = {
 const inputCls = 'w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-[13.5px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 const labelCls = 'block text-[12.5px] font-semibold text-foreground mb-1.5';
 
-export default function MatchesPage() {
+function MatchesContent() {
+    const router = useRouter();
+    const showShortlist = useSearchParams().get('tab') === 'shortlisted';
+    const [shortlist, setShortlist] = useState<BioData[]>([]);
     const { user } = useAuth();
     const { showToast } = useToast();
     const [matches, setMatches] = useState<BioData[]>([]);
@@ -95,6 +99,38 @@ export default function MatchesPage() {
         };
         fetchLookups();
     }, []);
+
+    useEffect(() => {
+        api.get('/profiles/shortlist')
+            .then((res) => setShortlist(res.data?.data || []))
+            .catch(() => showToast('Failed to load your shortlist', 'error'));
+    }, [showToast]);
+
+    const savedIds = new Set(shortlist.map((p) => p.id));
+    const visible = showShortlist ? shortlist : matches;
+
+    const toggleShortlist = async (match: BioData) => {
+        try {
+            if (savedIds.has(match.id)) {
+                await api.delete(`/profiles/${match.id}/shortlist`);
+                setShortlist((prev) => prev.filter((p) => p.id !== match.id));
+                showToast('Removed from shortlist', 'success');
+                return;
+            }
+            await api.put(`/profiles/${match.id}/shortlist`);
+            setShortlist((prev) => [match, ...prev]);
+        } catch (error: any) {
+            showToast(error.response?.data?.message || 'Could not update your shortlist', 'error');
+            return;
+        }
+        let ad;
+        try {
+            ad = (await api.get('/business-directory/random-ad')).data.data;
+        } catch {
+            // The advert is optional.
+        }
+        setShortlistModal({ isOpen: true, profileName: match.fullName, ad });
+    };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -329,12 +365,29 @@ export default function MatchesPage() {
                 </div>
             )}
 
+            <div className="flex w-fit items-center gap-0.5 rounded-lg border border-border bg-surface-muted p-0.5">
+                {[{ label: 'All profiles', saved: false }, { label: `Shortlist (${shortlist.length})`, saved: true }].map((tab) => (
+                    <button
+                        key={tab.label}
+                        onClick={() => router.replace(tab.saved ? '/dashboard/matches?tab=shortlisted' : '/dashboard/matches')}
+                        className={`rounded-md px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${showShortlist === tab.saved ? 'bg-surface text-foreground shadow-card' : 'text-muted-foreground hover:text-foreground'}`}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
             {/* Results */}
             {loading ? (
                 <div className="flex min-h-[300px] items-center justify-center">
                     <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
                 </div>
-            ) : matches.length === 0 ? (
+            ) : visible.length === 0 && showShortlist ? (
+                <div className="rounded-xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+                    <h2 className="text-[15px] font-semibold text-foreground">Your shortlist is empty</h2>
+                    <p className="mt-1 text-[13px] text-muted-foreground">Tap the heart on a profile to save it here.</p>
+                </div>
+            ) : visible.length === 0 ? (
                 <div className="rounded-xl border border-border bg-surface px-6 py-16 text-center shadow-card">
                     <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
                         <UserIcon className="h-6 w-6 text-faint" aria-hidden />
@@ -353,7 +406,7 @@ export default function MatchesPage() {
             ) : (
                 <>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {matches.map((match) => (
+                        {visible.map((match) => (
                             <div key={match.id} className="flex flex-col rounded-xl border border-border bg-surface shadow-card transition-all hover:border-border-strong hover:shadow-lifted">
                                 {/* Header */}
                                 <div className="flex gap-3 p-4 pb-0">
@@ -435,24 +488,15 @@ export default function MatchesPage() {
                                         View profile
                                     </Link>
 
-                                    {availableActions.filter(a => a.code === 'SHORTLIST').map(action => (
-                                        <button
-                                            key={action.code}
-                                            onClick={async () => {
-                                                try {
-                                                    const adRes = await api.get('/business-directory/random-ad');
-                                                    setShortlistModal({ isOpen: true, profileName: match.fullName, ad: adRes.data.data });
-                                                } catch (e) {
-                                                    setShortlistModal({ isOpen: true, profileName: match.fullName });
-                                                }
-                                            }}
-                                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong text-primary transition-colors hover:bg-primary-subtle"
-                                            title="Add to shortlist"
-                                            aria-label={`Shortlist ${formatShortName(match.fullName)}`}
-                                        >
-                                            <Heart className="h-4 w-4" aria-hidden />
-                                        </button>
-                                    ))}
+                                    <button
+                                        onClick={() => toggleShortlist(match)}
+                                        className={`flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong text-primary transition-colors hover:bg-primary-subtle ${savedIds.has(match.id) ? 'bg-primary-subtle' : ''}`}
+                                        title={savedIds.has(match.id) ? 'Remove from shortlist' : 'Add to shortlist'}
+                                        aria-label={`${savedIds.has(match.id) ? 'Remove' : 'Shortlist'} ${formatShortName(match.fullName)}`}
+                                        aria-pressed={savedIds.has(match.id)}
+                                    >
+                                        <Heart className={`h-4 w-4 ${savedIds.has(match.id) ? 'fill-current' : ''}`} aria-hidden />
+                                    </button>
 
                                     {isLocked(match.contactNumber) && (
                                         <Link
@@ -469,7 +513,7 @@ export default function MatchesPage() {
                     </div>
 
                     {/* Pagination */}
-                    {totalPages > 1 && (
+                    {!showShortlist && totalPages > 1 && (
                         <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 shadow-card">
                             <span className="text-[12.5px] text-muted-foreground tabular-nums">
                                 Page {page + 1} of {totalPages}
@@ -541,5 +585,13 @@ export default function MatchesPage() {
                 </div>
             </Modal>
         </div>
+    );
+}
+
+export default function MatchesPage() {
+    return (
+        <Suspense fallback={null}>
+            <MatchesContent />
+        </Suspense>
     );
 }

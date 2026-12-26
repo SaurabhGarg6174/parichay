@@ -10,6 +10,8 @@ import com.aggarjan.patrika.parichay.modules.profile.repository.BioDataRepo;
 import com.aggarjan.patrika.parichay.modules.profile.repository.BioDataSpecification;
 import com.aggarjan.patrika.parichay.modules.profile.repository.MembershipStatusRepo;
 import com.aggarjan.patrika.parichay.modules.profile.repository.PhotoRequestRepo;
+import com.aggarjan.patrika.parichay.modules.profile.repository.ShortlistRepo;
+import com.aggarjan.patrika.parichay.modules.profile.model.ShortlistEntry;
 import com.aggarjan.patrika.parichay.modules.profile.repository.SuccessStoryRepo;
 import com.aggarjan.patrika.parichay.modules.profile.service.ProfileService;
 import com.aggarjan.patrika.parichay.modules.auth.service.UserService;
@@ -38,6 +40,7 @@ public class ProfileServiceImpl implements ProfileService {
         private final MembershipStatusRepo membershipStatusRepo;
         private final BioDataRepo bioDataRepo;
         private final PhotoRequestRepo photoRequestRepo;
+        private final ShortlistRepo shortlistRepo;
         private final SuccessStoryRepo successStoryRepo;
 
         @Override
@@ -377,6 +380,39 @@ public class ProfileServiceImpl implements ProfileService {
                                 .isPhotoAccessible(bioData.isPhotoAccessible())
                                 .user(bioData.getUser())
                                 .build();
+        }
+
+        @Override
+        @Transactional
+        public void addToShortlist(Long bioDataId, String email) {
+                if (shortlistRepo.findByUser_EmailAndBioData_Id(email, bioDataId).isPresent()) {
+                        return;
+                }
+                var user = userService.getUserByEmailOrThrow(email);
+                BioData target = bioDataRepo.findById(bioDataId)
+                                .filter(b -> "ACTIVE".equals(b.getMembershipStatus().getName()))
+                                .orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
+                if (email.equals(target.getUser().getEmail())) {
+                        throw new BadRequestException("You cannot shortlist your own profile");
+                }
+                shortlistRepo.save(new ShortlistEntry(user, target));
+        }
+
+        @Override
+        @Transactional
+        public void removeFromShortlist(Long bioDataId, String email) {
+                shortlistRepo.findByUser_EmailAndBioData_Id(email, bioDataId).ifPresent(shortlistRepo::delete);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public List<BioData> getShortlist(String email) {
+                // Profiles no longer active stay saved but are not shown.
+                return shortlistRepo.findAllByUser_EmailOrderByIdDesc(email).stream()
+                                .map(ShortlistEntry::getBioData)
+                                .filter(b -> "ACTIVE".equals(b.getMembershipStatus().getName()))
+                                .map(b -> maskBioDataIfNotActive(b, email))
+                                .toList();
         }
 
         @Override

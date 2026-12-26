@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, User, Settings, Menu as MenuIcon, X, ChevronDown, CreditCard, LifeBuoy } from 'lucide-react';
+import { Home, User, Users, Menu as MenuIcon, X, ChevronDown, CreditCard, Heart, ShieldCheck, Store } from 'lucide-react';
 import api from '@/lib/api';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -47,7 +47,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         switch (iconName) {
             case 'Home': return <Home className={iconClasses} aria-hidden />;
             case 'User': return <User className={iconClasses} aria-hidden />;
-            case 'Settings': return <Settings className={iconClasses} aria-hidden />;
+            case 'Users': return <Users className={iconClasses} aria-hidden />;
+            case 'Heart': return <Heart className={iconClasses} aria-hidden />;
+            case 'ShieldCheck': return <ShieldCheck className={iconClasses} aria-hidden />;
+            case 'Store': return <Store className={iconClasses} aria-hidden />;
             case 'CreditCard': return <CreditCard className={iconClasses} aria-hidden />;
             default: return <User className={iconClasses} aria-hidden />;
         }
@@ -129,22 +132,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             })}
                         </nav>
 
-                        <p className="px-2.5 pb-2 pt-6 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">Support</p>
-                        <nav className="flex flex-col gap-0.5">
-                            <button className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground">
-                                <LifeBuoy className="h-4 w-4 shrink-0" aria-hidden />
-                                Help &amp; Support
-                            </button>
-                        </nav>
-                    </div>
-
-                    <div className="border-t border-border p-3">
-                        <div className="rounded-[10px] border border-border bg-surface-muted px-3 py-2.5">
-                            <div className="flex items-center gap-2">
-                                <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                                <span className="text-xs font-medium text-muted-foreground">All systems operational</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
