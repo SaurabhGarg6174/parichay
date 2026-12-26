@@ -11,6 +11,7 @@ import com.aggarjan.patrika.parichay.modules.auth.repository.UserProfileReposito
 import com.aggarjan.patrika.parichay.modules.auth.repository.PasswordResetTokenRepository;
 import com.aggarjan.patrika.parichay.modules.auth.model.PasswordResetToken;
 import com.aggarjan.patrika.parichay.modules.auth.service.AuthenticationService;
+import com.aggarjan.patrika.parichay.modules.auth.service.EmailService;
 import com.aggarjan.patrika.parichay.modules.auth.service.RefreshTokenService;
 import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.core.exception.ResourceNotFoundException;
@@ -37,6 +38,7 @@ import java.time.LocalDateTime;
 public class AuthenticationServiceImpl implements AuthenticationService {
         private static final int MAX_FAILED_LOGIN_ATTEMPTS = 5;
         private static final int ACCOUNT_LOCKOUT_MINUTES = 15;
+        private static final int RESET_LINK_MINUTES = 60;
 
         private final UserRepository repository;
         private final RoleRepository roleRepository;
@@ -46,6 +48,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         private final JwtService jwtService;
         private final RefreshTokenService refreshTokenService;
         private final AuthenticationManager authenticationManager;
+        private final EmailService emailService;
 
         @Value("${app.frontend.base-url}")
         private String frontendBaseUrl;
@@ -191,21 +194,22 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 }
                 var user = userOpt.get();
 
-                passwordResetTokenRepository.deleteByUser(user);
+                // One row per user: update it rather than delete and insert, which can break the unique key.
+                PasswordResetToken token = passwordResetTokenRepository.findByUser(user)
+                                .orElseGet(() -> PasswordResetToken.builder().user(user).build());
 
-                String tokenPattern = UUID.randomUUID().toString();
-                PasswordResetToken token = PasswordResetToken.builder()
-                                .token(tokenPattern)
-                                .user(user)
-                                .expiryDate(LocalDateTime.now().plusHours(1))
-                                .build();
+                // At most one mail every two minutes, so nobody can flood an inbox or use up the daily quota.
+                LocalDateTime now = LocalDateTime.now();
+                if (token.getExpiryDate() != null
+                                && token.getExpiryDate().isAfter(now.plusMinutes(RESET_LINK_MINUTES - 2))) {
+                        return;
+                }
 
+                token.setToken(UUID.randomUUID().toString());
+                token.setExpiryDate(now.plusMinutes(RESET_LINK_MINUTES));
                 passwordResetTokenRepository.save(token);
 
-                String resetLink = frontendBaseUrl + "/reset-password?token=" + tokenPattern;
-                // DEV STUB: no email provider is wired up yet, so log the link instead of sending it.
-                // Swap this out for a real mail send before this goes anywhere near production.
-                log.info("[DEV] Password reset link for {}: {}", email, resetLink);
+                emailService.sendPasswordReset(email, frontendBaseUrl + "/reset-password?token=" + token.getToken());
         }
 
         @Override
