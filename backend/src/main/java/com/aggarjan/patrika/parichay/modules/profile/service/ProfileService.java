@@ -51,4 +51,8 @@ public interface ProfileService {
     void removeFromShortlist(Long bioDataId, String email);
 
     java.util.List<com.aggarjan.patrika.parichay.modules.profile.model.BioData> getShortlist(String email);
+
+    /** The profile with everything this viewer may not see removed. */
+    com.aggarjan.patrika.parichay.modules.profile.model.BioData viewAs(
+            com.aggarjan.patrika.parichay.modules.profile.model.BioData bioData, String requesterEmail);
 }

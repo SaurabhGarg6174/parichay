@@ -416,6 +416,11 @@ public class ProfileServiceImpl implements ProfileService {
         }
 
         @Override
+        public BioData viewAs(BioData bioData, String requesterEmail) {
+                return maskBioDataIfNotActive(bioData, requesterEmail);
+        }
+
+        @Override
         public List<SuccessStory> getAllSuccessStories() {
                 return successStoryRepo.findAll();
         }

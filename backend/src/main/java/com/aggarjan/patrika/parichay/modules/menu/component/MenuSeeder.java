@@ -20,11 +20,12 @@ public class MenuSeeder implements CommandLineRunner {
         List<Menu> wanted = List.of(
                 menu("Home", "/dashboard", "Home", 1, "USER", "ADMIN"),
                 menu("Matches", "/dashboard/matches", "Heart", 2, "USER"),
-                menu("My Bio-Data", "/dashboard/profile", "User", 3, "USER"),
-                menu("Membership", "/dashboard/payment/memberships", "CreditCard", 4, "USER"),
-                menu("Review Profiles", "/dashboard/admin/profiles", "ShieldCheck", 5, "ADMIN"),
-                menu("Users", "/dashboard/admin/users", "Users", 6, "ADMIN"),
-                menu("Business Directory", "/dashboard/business-directory", "Store", 7, "USER", "ADMIN"));
+                menu("Interests", "/dashboard/interests", "Send", 3, "USER"),
+                menu("My Bio-Data", "/dashboard/profile", "User", 4, "USER"),
+                menu("Membership", "/dashboard/payment/memberships", "CreditCard", 5, "USER"),
+                menu("Review Profiles", "/dashboard/admin/profiles", "ShieldCheck", 6, "ADMIN"),
+                menu("Users", "/dashboard/admin/users", "Users", 7, "ADMIN"),
+                menu("Business Directory", "/dashboard/business-directory", "Store", 8, "USER", "ADMIN"));
 
         // Menus live in the database, so rewrite them whenever this list changes.
         if (!signature(menuRepository.findAllByOrderByOrderIndexAsc()).equals(signature(wanted))) {

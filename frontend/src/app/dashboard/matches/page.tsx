@@ -12,6 +12,8 @@ import Link from 'next/link';
 import Modal from '@/components/Modal';
 import { useToast } from '@/context/ToastContext';
 import SuccessStories from '@/components/SuccessStories';
+import InterestButton from '@/components/InterestButton';
+import { useInterests } from '@/lib/useInterests';
 
 interface BioData {
     id: number;
@@ -69,6 +71,7 @@ function MatchesContent() {
     const router = useRouter();
     const showShortlist = useSearchParams().get('tab') === 'shortlisted';
     const [shortlist, setShortlist] = useState<BioData[]>([]);
+    const interests = useInterests();
     const { user } = useAuth();
     const { showToast } = useToast();
     const [matches, setMatches] = useState<BioData[]>([]);
@@ -204,6 +207,7 @@ function MatchesContent() {
     };
 
     const isLocked = (val: string | undefined | null) => val === "Unlock to view";
+
 
     const renderField = (value: string | undefined | null, fallback: string = "Not specified") => {
         if (!value) return <span className="text-[12.5px] text-faint">{fallback}</span>;
@@ -480,7 +484,8 @@ function MatchesContent() {
                                 )}
 
                                 {/* Actions */}
-                                <div className="mt-auto flex items-center gap-2 p-4">
+                                <InterestButton profileId={match.id} interests={interests} className="mx-4 mt-auto" />
+                                <div className="flex items-center gap-2 p-4">
                                     <Link
                                         href={`/dashboard/matches/${match.id}`}
                                         className="flex-1 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-center text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"

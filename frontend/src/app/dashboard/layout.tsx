@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, User, Users, Menu as MenuIcon, X, ChevronDown, CreditCard, Heart, ShieldCheck, Store } from 'lucide-react';
+import { Home, User, Users, Menu as MenuIcon, X, ChevronDown, CreditCard, Heart, ShieldCheck, Store, Send } from 'lucide-react';
 import api from '@/lib/api';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +48,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             case 'Home': return <Home className={iconClasses} aria-hidden />;
             case 'User': return <User className={iconClasses} aria-hidden />;
             case 'Users': return <Users className={iconClasses} aria-hidden />;
+            case 'Send': return <Send className={iconClasses} aria-hidden />;
             case 'Heart': return <Heart className={iconClasses} aria-hidden />;
             case 'ShieldCheck': return <ShieldCheck className={iconClasses} aria-hidden />;
             case 'Store': return <Store className={iconClasses} aria-hidden />;

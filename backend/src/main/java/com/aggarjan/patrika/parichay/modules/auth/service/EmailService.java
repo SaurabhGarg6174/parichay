@@ -47,13 +47,34 @@ public class EmailService {
                 });
     }
 
+    /** Sends a notification. A failure is logged and never affects the caller. */
+    public void send(String to, String subject, String text) {
+        if (apiKey.isBlank() || from.isBlank()) {
+            log.warn("Email is not configured. Not sent: {}", subject);
+            return;
+        }
+        http.sendAsync(request(to, subject, text), HttpResponse.BodyHandlers.ofString())
+                .whenComplete((response, error) -> {
+                    if (error != null) {
+                        log.error("Mail could not be sent: {}", subject, error);
+                    } else if (response.statusCode() >= 300) {
+                        log.error("Mail refused: {} {}", response.statusCode(), response.body());
+                    }
+                });
+    }
+
     HttpRequest passwordResetRequest(String to, String resetLink) {
+        return request(to, "Reset your Parichay password",
+                "Use this link to set a new password:\n\n" + resetLink
+                        + "\n\nThe link works for 1 hour. If you did not ask for this, ignore this mail.");
+    }
+
+    private HttpRequest request(String to, String subject, String text) {
         var body = Map.of(
                 "sender", Map.of("name", "Parichay", "email", from),
                 "to", List.of(Map.of("email", to)),
-                "subject", "Reset your Parichay password",
-                "textContent", "Use this link to set a new password:\n\n" + resetLink
-                        + "\n\nThe link works for 1 hour. If you did not ask for this, ignore this mail.");
+                "subject", subject,
+                "textContent", text);
         return HttpRequest.newBuilder(URI.create("https://api.brevo.com/v3/smtp/email"))
                 .timeout(Duration.ofSeconds(20))
                 .header("api-key", apiKey)

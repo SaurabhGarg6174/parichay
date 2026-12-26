@@ -144,7 +144,7 @@ export default function MembershipsPage() {
                                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> {feature}
                             </li>
                         ))}
-                        {['View contact details', 'Express interest'].map((feature) => (
+                        {['View contact details', 'Send interest'].map((feature) => (
                             <li key={feature} className="flex items-start gap-2 text-[13px] text-faint">
                                 <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-border-strong" aria-hidden /> {feature}
                             </li>
@@ -166,7 +166,7 @@ export default function MembershipsPage() {
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">Full access for 30 days.</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
-                        {['View contact details', 'Express interest', 'Priority support', 'Premium badge'].map((feature) => (
+                        {['View contact details', 'Send interest', 'Priority support', 'Premium badge'].map((feature) => (
                             <li key={feature} className="flex items-start gap-2 text-[13px] text-muted-foreground">
                                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> {feature}
                             </li>

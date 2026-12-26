@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { ArrowLeft, Lock, Phone, User as UserIcon, ShieldCheck, AlertCircle, FileDown, Camera } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 import Link from 'next/link';
+import InterestButton from '@/components/InterestButton';
+import { useInterests } from '@/lib/useInterests';
 
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="rounded-xl border border-border bg-surface shadow-card">
@@ -24,6 +26,7 @@ export default function MatchDetailPage() {
     const { showToast } = useToast();
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const interests = useInterests();
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -163,6 +166,10 @@ export default function MatchDetailPage() {
                                 <span className="flex items-center gap-2 rounded-lg bg-success-subtle px-3.5 py-2 text-[13.5px] font-semibold text-success tabular-nums">
                                     <Phone className="h-4 w-4" aria-hidden /> {profile.contactNumber}
                                 </span>
+                            )}
+
+                            {!isLocked(profile.contactNumber) && (
+                                <InterestButton profileId={profile.id} interests={interests} />
                             )}
 
                             {user?.id === profile?.user?.id && (
