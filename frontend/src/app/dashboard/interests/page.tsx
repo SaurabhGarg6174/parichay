@@ -59,7 +59,7 @@ export default function InterestsPage() {
                                     <UserIcon className="h-5 w-5 text-faint" aria-hidden />
                                 )}
                             </span>
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0 flex-1 basis-44 break-words">
                                 <Link href={`/dashboard/matches/${item.profile.id}`} className="text-[14px] font-semibold text-foreground hover:text-primary">
                                     {item.profile.fullName}
                                 </Link>

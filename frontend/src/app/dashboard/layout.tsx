@@ -60,7 +60,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
         <div className="flex min-h-[calc(100vh-3.5rem)]">
             {/* Sidebar */}
-            <div className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-border bg-surface transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0`}>
+            <div className={`fixed inset-y-0 left-0 z-[120] w-60 border-r border-border bg-surface transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:z-auto md:translate-x-0`}>
                 <div className="flex h-full flex-col">
                     {/* Mobile close row */}
                     <div className="flex h-14 items-center justify-between border-b border-border px-4 md:hidden">
@@ -143,10 +143,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <header className="sticky top-0 z-40 flex h-12 items-center border-b border-border bg-surface px-4 md:hidden">
                     <button
                         onClick={() => setSidebarOpen(true)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                        className="-ml-2 flex h-9 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                         aria-label="Open sidebar"
                     >
                         <MenuIcon className="h-5 w-5" aria-hidden />
+                        Menu
                     </button>
                 </header>
 
@@ -159,7 +160,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {/* Mobile sidebar overlay */}
             {sidebarOpen && (
-                <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-40 bg-black/30 md:hidden" />
+                <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-[110] bg-black/30 md:hidden" />
             )}
         </div>
     );

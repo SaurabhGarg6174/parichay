@@ -17,6 +17,7 @@ export default function Navbar() {
 
     if (AUTH_ROUTES.includes(pathname)) return null;
 
+    const inDashboard = pathname.startsWith('/dashboard');
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
     const initials = user?.email?.slice(0, 2).toUpperCase() ?? '';
@@ -101,6 +102,15 @@ export default function Navbar() {
                     <div className="flex items-center gap-2 md:hidden">
                         {user && <NotificationBell />}
                         <ThemeToggle />
+                        {user && inDashboard ? (
+                            <button
+                                onClick={logout}
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-danger"
+                                aria-label="Logout"
+                            >
+                                <LogOut className="h-5 w-5" aria-hidden />
+                            </button>
+                        ) : (
                         <button
                             onClick={toggleMenu}
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
@@ -108,12 +118,13 @@ export default function Navbar() {
                         >
                             {isMenuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
                         </button>
+                        )}
                     </div>
                 </div>
             </div>
 
             {/* Mobile menu */}
-            {isMenuOpen && (
+            {isMenuOpen && !inDashboard && (
                 <div className="space-y-4 border-t border-border bg-surface p-4 md:hidden">
                     {user && (
                         <div className="grid gap-1">
