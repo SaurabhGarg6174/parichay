@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { toUploadableImage } from '@/lib/image';
+import ProfileCompletion from '@/components/ProfileCompletion';
 import { useAuth } from '@/context/AuthContext';
 import { CheckCircle, Pencil, User as UserIcon, Calendar, ChevronLeft, ChevronRight, FileDown, Camera, Clock, QrCode, Share2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
@@ -330,6 +331,10 @@ export default function ProfilePage() {
                     </div>
                 )}
             </header>
+
+            <div className="mb-4 empty:hidden">
+                <ProfileCompletion data={formData} />
+            </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className="space-y-4 lg:col-span-2">

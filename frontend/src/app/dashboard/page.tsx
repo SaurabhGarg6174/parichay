@@ -17,6 +17,7 @@ import {
     Search,
 } from 'lucide-react';
 import Link from 'next/link';
+import ProfileCompletion from '@/components/ProfileCompletion';
 import NotificationList, { NotificationItem } from '@/components/NotificationList';
 
 // Stats for Admin
@@ -286,6 +287,8 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                         )}
                     </div>
                 </div>
+
+                {profile && <ProfileCompletion data={profile} showLink />}
 
                 {/* Shortlist */}
                 <div className="rounded-xl border border-border bg-surface shadow-card">
