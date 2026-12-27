@@ -41,6 +41,25 @@ const clearSessionAndRedirect = () => {
   }
 };
 
+// A refresh token works only once: the server treats a second use as theft and signs out every
+// device. Tabs share the stored tokens, so they take turns, and a tab that waited uses the pair
+// the other one just stored.
+const refreshSession = async (staleToken: string): Promise<string> => {
+  const refresh = async () => {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (refreshToken !== staleToken) {
+      const token = localStorage.getItem('token');
+      if (token) return token;
+    }
+    const { data } = await axios.post(`${API_BASE_URL}/auth/refresh-token`, { refreshToken });
+    localStorage.setItem('token', data.data.token);
+    localStorage.setItem('refreshToken', data.data.refreshToken);
+    return data.data.token as string;
+  };
+  // Web Locks need HTTPS or localhost and a current browser; without them, refresh directly.
+  return navigator.locks ? await navigator.locks.request('token-refresh', refresh) : await refresh();
+};
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -80,12 +99,7 @@ api.interceptors.response.use(
 
     isRefreshing = true;
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/auth/refresh-token`, { refreshToken });
-      const newToken = data.data.token as string;
-      const newRefreshToken = data.data.refreshToken as string;
-
-      localStorage.setItem('token', newToken);
-      localStorage.setItem('refreshToken', newRefreshToken);
+      const newToken = await refreshSession(refreshToken);
 
       pendingRequests.forEach((cb) => cb(newToken));
       pendingRequests = [];
