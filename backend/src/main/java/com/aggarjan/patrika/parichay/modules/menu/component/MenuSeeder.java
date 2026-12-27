@@ -25,7 +25,8 @@ public class MenuSeeder implements CommandLineRunner {
                 menu("Membership", "/dashboard/payment/memberships", "CreditCard", 5, "USER"),
                 menu("Review Profiles", "/dashboard/admin/profiles", "ShieldCheck", 6, "ADMIN"),
                 menu("Users", "/dashboard/admin/users", "Users", 7, "ADMIN"),
-                menu("Business Directory", "/dashboard/business-directory", "Store", 8, "USER", "ADMIN"));
+                menu("Business Directory", "/dashboard/business-directory", "Store", 8, "USER", "ADMIN"),
+                menu("Reports", "/dashboard/admin/reports", "Flag", 9, "ADMIN"));
 
         // Menus live in the database, so rewrite them whenever this list changes.
         if (!signature(menuRepository.findAllByOrderByOrderIndexAsc()).equals(signature(wanted))) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { BUSINESS } from '@/lib/business';
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { MapPin, Phone, User as UserIcon, Search, Megaphone } from 'lucide-react';
@@ -126,9 +127,9 @@ export default function BusinessDirectoryPage() {
                     <h2 className="text-[15px] font-semibold text-foreground">List your business</h2>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">Reach thousands of community members through the directory.</p>
                 </div>
-                <button className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                    Add business
-                </button>
+                <a href={`mailto:${BUSINESS.email}?subject=List my business`} className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
+                    Email us to list
+                </a>
             </div>
         </div>
     );

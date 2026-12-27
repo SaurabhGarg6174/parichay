@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, IBM_Plex_Serif } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ToastProvider } from '@/context/ToastContext';
 import Script from 'next/script';
@@ -39,6 +40,7 @@ export default function RootLayout({
               <main className="flex-grow">
                 {children}
               </main>
+              <Footer />
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>

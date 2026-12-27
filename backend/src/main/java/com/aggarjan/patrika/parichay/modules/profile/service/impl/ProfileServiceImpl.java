@@ -18,6 +18,7 @@ import com.aggarjan.patrika.parichay.modules.auth.service.UserService;
 import com.aggarjan.patrika.parichay.core.exception.BadRequestException;
 import com.aggarjan.patrika.parichay.core.exception.ResourceNotFoundException;
 import com.aggarjan.patrika.parichay.modules.notification.service.NotificationService;
+import com.aggarjan.patrika.parichay.modules.safety.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -46,6 +47,7 @@ public class ProfileServiceImpl implements ProfileService {
         private final ShortlistRepo shortlistRepo;
         private final NotificationService notificationService;
         private final SuccessStoryRepo successStoryRepo;
+        private final BlockService blockService;
 
         @Override
         @Transactional
@@ -92,6 +94,9 @@ public class ProfileServiceImpl implements ProfileService {
 
         @Override
         public BioData getBioDataById(Long id, String requesterEmail) {
+                if (blockService.hiddenFrom(requesterEmail).contains(id)) {
+                        throw new ResourceNotFoundException("BioData not found with id: " + id);
+                }
                 return bioDataRepo.findById(id)
                                 .map(bioData -> {
                                         // For public view, only show ACTIVE profiles.
@@ -105,15 +110,7 @@ public class ProfileServiceImpl implements ProfileService {
 
         @Override
         public Page<BioData> getAllBioData(Pageable pageable, String requesterEmail) {
-                // Filter by ACTIVE status
-                if (requesterEmail != null) {
-                        return bioDataRepo
-                                        .findAllByMembershipStatus_NameAndUser_EmailNot("ACTIVE", requesterEmail,
-                                                        pageable)
-                                        .map(bioData -> maskBioDataIfNotActive(bioData, requesterEmail));
-                }
-                return bioDataRepo.findAllByMembershipStatus_Name("ACTIVE", pageable)
-                                .map(bioData -> maskBioDataIfNotActive(bioData, requesterEmail));
+                return searchBioData(null, pageable, requesterEmail);
         }
 
         @Override
@@ -208,7 +205,8 @@ public class ProfileServiceImpl implements ProfileService {
 
         @Override
         public Page<BioData> searchBioData(BioDataSearchRequest request, Pageable pageable, String requesterEmail) {
-                var spec = BioDataSpecification.buildSearchSpec(request, requesterEmail);
+                var spec = BioDataSpecification.buildSearchSpec(request, requesterEmail,
+                                blockService.hiddenFrom(requesterEmail));
                 return bioDataRepo.findAll(spec, pageable)
                                 .map(bioData -> maskBioDataIfNotActive(bioData, requesterEmail));
         }
@@ -251,6 +249,9 @@ public class ProfileServiceImpl implements ProfileService {
         @Override
         @Transactional
         public PhotoRequest requestPhotoAccess(Long profileId, String requesterEmail) {
+                if (blockService.hiddenFrom(requesterEmail).contains(profileId)) {
+                        throw new ResourceNotFoundException("Profile not found");
+                }
                 var existing = photoRequestRepo.findFirstByRequesterEmailAndTargetBioDataId(requesterEmail, profileId);
                 if (existing.isPresent()) {
                         return existing.get();
@@ -292,7 +293,12 @@ public class ProfileServiceImpl implements ProfileService {
         public List<PhotoRequest> getIncomingPhotoRequests(String ownerEmail) {
                 var bioDataOpt = bioDataRepo.findByUser_Email(ownerEmail);
                 if (bioDataOpt.isEmpty()) return Collections.emptyList();
-                return photoRequestRepo.findAllByTargetBioDataIdOrderByCreatedAtDesc(bioDataOpt.get().getId());
+                var hidden = blockService.hiddenFrom(ownerEmail);
+                return photoRequestRepo.findAllByTargetBioDataIdOrderByCreatedAtDesc(bioDataOpt.get().getId()).stream()
+                                .filter(r -> bioDataRepo.findByUser_Email(r.getRequesterEmail())
+                                                .map(requester -> !hidden.contains(requester.getId()))
+                                                .orElse(true))
+                                .toList();
         }
 
 
@@ -429,6 +435,7 @@ public class ProfileServiceImpl implements ProfileService {
                 var user = userService.getUserByEmailOrThrow(email);
                 BioData target = bioDataRepo.findById(bioDataId)
                                 .filter(b -> "ACTIVE".equals(b.getMembershipStatus().getName()))
+                                .filter(b -> !blockService.hiddenFrom(email).contains(b.getId()))
                                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
                 if (email.equals(target.getUser().getEmail())) {
                         throw new BadRequestException("You cannot shortlist your own profile");
@@ -446,9 +453,11 @@ public class ProfileServiceImpl implements ProfileService {
         @Transactional(readOnly = true)
         public List<BioData> getShortlist(String email) {
                 // Profiles no longer active stay saved but are not shown.
+                var hidden = blockService.hiddenFrom(email);
                 return shortlistRepo.findAllByUser_EmailOrderByIdDesc(email).stream()
                                 .map(ShortlistEntry::getBioData)
                                 .filter(b -> "ACTIVE".equals(b.getMembershipStatus().getName()))
+                                .filter(b -> !hidden.contains(b.getId()))
                                 .map(b -> maskBioDataIfNotActive(b, email))
                                 .toList();
         }

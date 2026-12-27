@@ -23,8 +23,7 @@ import NotificationList, { NotificationItem } from '@/components/NotificationLis
 // Stats for Admin
 interface AdminStats {
     PENDING: number;
-    APPROVED: number;
-    REJECTED: number;
+    INACTIVE: number;
     ACTIVE: number;
 }
 
@@ -133,14 +132,13 @@ export default function Dashboard() {
 function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
     const statCards = [
         { label: 'Pending review', count: stats?.PENDING || 0, icon: Clock, color: 'text-warning' },
-        { label: 'Approved profiles', count: stats?.APPROVED || 0, icon: CheckCircle, color: 'text-success' },
         { label: 'Active members', count: stats?.ACTIVE || 0, icon: Users, color: 'text-info' },
-        { label: 'Rejected profiles', count: stats?.REJECTED || 0, icon: XCircle, color: 'text-danger' },
+        { label: 'Inactive profiles', count: stats?.INACTIVE || 0, icon: XCircle, color: 'text-danger' },
     ];
 
     return (
         <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {statCards.map((stat) => (
                     <div key={stat.label} className="rounded-xl border border-border bg-surface p-4 shadow-card">
                         <div className="flex items-center justify-between">
@@ -152,8 +150,8 @@ function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+            <div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Link
                         href="/dashboard/admin/profiles?status=pending"
                         className="group rounded-xl border border-border bg-surface p-5 shadow-card transition-shadow hover:border-border-strong hover:shadow-lifted"
@@ -183,26 +181,6 @@ function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
                     </Link>
                 </div>
 
-                <div className="rounded-xl border border-border bg-surface shadow-card">
-                    <div className="border-b border-border px-5 py-3.5">
-                        <h3 className="text-sm font-semibold text-foreground">System status</h3>
-                    </div>
-                    <div className="px-5 py-2">
-                        {[
-                            { label: 'API server', status: 'Operational' },
-                            { label: 'Database', status: 'Operational' },
-                            { label: 'File storage', status: 'Operational' },
-                        ].map((node) => (
-                            <div key={node.label} className="flex items-center justify-between border-b border-border py-2.5 text-[13px] last:border-b-0">
-                                <span className="text-muted-foreground">{node.label}</span>
-                                <span className="flex items-center gap-1.5 font-medium text-success">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                                    {node.status}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
             </div>
         </div>
     );
@@ -362,9 +340,9 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                     <p className="mt-1 text-[13px] text-muted-foreground">
                         Our team helps with profile setup, photo requests and membership questions.
                     </p>
-                    <button className="mt-3 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">
+                    <Link href="/contact" className="mt-3 inline-block rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">
                         Contact support
-                    </button>
+                    </Link>
                 </div>
             </div>
         </div>

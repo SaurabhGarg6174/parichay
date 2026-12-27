@@ -7,6 +7,7 @@ import com.aggarjan.patrika.parichay.modules.profile.model.BioData;
 import com.aggarjan.patrika.parichay.modules.profile.model.Interest;
 import com.aggarjan.patrika.parichay.modules.profile.repository.BioDataRepo;
 import com.aggarjan.patrika.parichay.modules.profile.repository.InterestRepo;
+import com.aggarjan.patrika.parichay.modules.safety.service.BlockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class InterestService {
     private final BioDataRepo bioDataRepo;
     private final ProfileService profileService;
     private final NotificationService notificationService;
+    private final BlockService blockService;
 
     @Transactional
     public void send(Long receiverId, String email) {
@@ -37,6 +39,7 @@ public class InterestService {
                 .orElseThrow(() -> new BadRequestException("Activate your membership to send interest"));
         BioData receiver = bioDataRepo.findById(receiverId)
                 .filter(InterestService::isActive)
+                .filter(r -> !blockService.hiddenFrom(email).contains(r.getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found"));
         if (sender.getId().equals(receiver.getId())) {
             throw new BadRequestException("You cannot send interest to yourself");
@@ -63,6 +66,7 @@ public class InterestService {
                 .filter(i -> bioDataRepo.findByUser_Email(email)
                         .map(own -> own.getId().equals(i.getReceiver().getId()))
                         .orElse(false))
+                .filter(i -> !blockService.hiddenFrom(email).contains(i.getSender().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Interest not found"));
         if (answer == Interest.Status.PENDING || interest.getStatus() != Interest.Status.PENDING) {
             throw new BadRequestException("This interest has already been answered");
@@ -88,8 +92,9 @@ public class InterestService {
     }
 
     private List<Item> items(List<Interest> list, Function<Interest, BioData> other, String email) {
+        var hidden = blockService.hiddenFrom(email);
         return list.stream()
-                .filter(i -> isActive(other.apply(i)))
+                .filter(i -> isActive(other.apply(i)) && !hidden.contains(other.apply(i).getId()))
                 .map(i -> new Item(i.getId(), i.getStatus(), profileService.viewAs(other.apply(i), email),
                         i.getCreatedAt()))
                 .toList();

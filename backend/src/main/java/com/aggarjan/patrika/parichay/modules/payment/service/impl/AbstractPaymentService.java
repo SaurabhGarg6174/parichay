@@ -31,7 +31,10 @@ public abstract class AbstractPaymentService implements PaymentService {
     protected User validateUserAndBioData(String userEmail) {
         User user = userService.getUserByEmailOrThrow(userEmail);
         try {
-            profileService.getMyBioData(userEmail);
+            var status = profileService.getMyBioData(userEmail).getMembershipStatus();
+            if ("INACTIVE".equals(status.getName())) {
+                throw new BadRequestException("Your profile has been deactivated. Please contact support.");
+            }
         } catch (ResourceNotFoundException e) {
             throw new BadRequestException("Please submit your bio-data before making a payment.");
         }

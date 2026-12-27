@@ -12,6 +12,7 @@ import Link from 'next/link';
 import Modal from '@/components/Modal';
 import { useToast } from '@/context/ToastContext';
 import SuccessStories from '@/components/SuccessStories';
+import MultiSelect from '@/components/MultiSelect';
 import InterestButton from '@/components/InterestButton';
 import { useInterests } from '@/lib/useInterests';
 import { usePending } from '@/lib/usePending';
@@ -46,24 +47,26 @@ interface BioData {
 
 interface SearchFilters {
     name: string;
-    gotra: string;
-    gender: string;
+    gotra: string[];
+    gender: string[];
     minAge: string;
     maxAge: string;
-    education: string;
+    education: string[];
     city: string;
-    isManglik: string;
+    isManglik: string[];
 }
 
 const INITIAL_FILTERS: SearchFilters = {
-    name: '', gotra: '', gender: '', minAge: '', maxAge: '',
-    education: '', city: '', isManglik: ''
+    name: '', gotra: [], gender: [], minAge: '', maxAge: '',
+    education: [], city: '', isManglik: []
 };
 
 const FILTER_LABELS: Record<keyof SearchFilters, string> = {
     name: 'Name', gotra: 'Gotra', gender: 'Gender', minAge: 'Min age',
     maxAge: 'Max age', education: 'Education', city: 'City', isManglik: 'Manglik'
 };
+
+const isSet = (value: string | string[]) => value.length > 0;
 
 const inputCls = 'w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-[13.5px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 const labelCls = 'block text-[12.5px] font-semibold text-foreground mb-1.5';
@@ -137,7 +140,7 @@ function MatchesContent() {
         setShortlistModal({ isOpen: true, profileName: match.fullName, ad });
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFilters(prev => ({ ...prev, [name]: value }));
     };
@@ -149,16 +152,14 @@ function MatchesContent() {
             params.set('page', currentPage.toString());
             params.set('size', '12');
 
-            if (currentFilters.name) params.set('name', currentFilters.name);
-            if (currentFilters.gotra) params.set('gotra', currentFilters.gotra);
-            if (currentFilters.gender) params.set('gender', currentFilters.gender);
-            if (currentFilters.minAge) params.set('minAge', currentFilters.minAge);
-            if (currentFilters.maxAge) params.set('maxAge', currentFilters.maxAge);
-            if (currentFilters.education) params.set('education', currentFilters.education);
-            if (currentFilters.city) params.set('city', currentFilters.city);
-            if (currentFilters.isManglik) params.set('isManglik', currentFilters.isManglik);
+            // Lists repeat the key; the server also splits the city box on commas.
+            for (const [key, value] of Object.entries(currentFilters)) {
+                for (const item of Array.isArray(value) ? value : [value]) {
+                    if (item) params.append(key, item);
+                }
+            }
 
-            const hasFilters = Object.values(currentFilters).some(v => v !== '');
+            const hasFilters = Object.values(currentFilters).some(isSet);
             const endpoint = hasFilters ? '/profiles/search' : '/profiles';
 
             const res = await api.get(`${endpoint}?${params.toString()}`);
@@ -191,14 +192,17 @@ function MatchesContent() {
         setPage(0);
     };
 
-    const removeFilter = (key: keyof SearchFilters) => {
-        const next = { ...appliedFilters, [key]: '' };
+    const removeFilter = (key: keyof SearchFilters, value: string) => {
+        const current = appliedFilters[key];
+        const next = { ...appliedFilters, [key]: Array.isArray(current) ? current.filter((v) => v !== value) : '' };
         setFilters(next);
         setAppliedFilters(next);
         setPage(0);
     };
 
-    const activeFilterEntries = (Object.entries(appliedFilters) as [keyof SearchFilters, string][]).filter(([, v]) => v !== '');
+    // One chip for every chosen value.
+    const activeFilterEntries = (Object.entries(appliedFilters) as [keyof SearchFilters, string | string[]][])
+        .flatMap(([key, value]) => (Array.isArray(value) ? value : value ? [value] : []).map((v) => [key, v] as const));
     const activeFilterCount = activeFilterEntries.length;
 
     const formatShortName = (name: string) => {
@@ -269,8 +273,8 @@ function MatchesContent() {
                 <div className="flex flex-wrap items-center gap-2">
                     {activeFilterEntries.map(([key, value]) => (
                         <button
-                            key={key}
-                            onClick={() => removeFilter(key)}
+                            key={`${key}-${value}`}
+                            onClick={() => removeFilter(key, value)}
                             className="flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
                         >
                             {FILTER_LABELS[key]}: {value}
@@ -298,33 +302,28 @@ function MatchesContent() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {[
-                            { label: 'Gotra', name: 'gotra', options: lookups['GOTRA'] },
-                            { label: 'Gender', name: 'gender', options: lookups['GENDER'] },
-                            { label: 'Education', name: 'education', options: lookups['EDUCATION'] },
-                            { label: 'Manglik', name: 'isManglik', options: lookups['MANGLIK_STATUS'] }
-                        ].map((field) => (
-                            <div key={field.name}>
-                                <label className={labelCls}>{field.label}</label>
-                                <select
-                                    name={field.name}
-                                    value={filters[field.name as keyof SearchFilters]}
-                                    onChange={handleChange}
-                                    className={inputCls}
-                                >
-                                    <option value="">Any</option>
-                                    {(field.options || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
-                                </select>
-                            </div>
+                        {([
+                            { label: 'Gotra', name: 'gotra', lookup: 'GOTRA' },
+                            { label: 'Gender', name: 'gender', lookup: 'GENDER' },
+                            { label: 'Education', name: 'education', lookup: 'EDUCATION' },
+                            { label: 'Manglik', name: 'isManglik', lookup: 'MANGLIK_STATUS' }
+                        ] as const).map((field) => (
+                            <MultiSelect
+                                key={field.name}
+                                label={field.label}
+                                options={(lookups[field.lookup] || []).map((l) => l.label)}
+                                selected={filters[field.name]}
+                                onChange={(next) => setFilters((prev) => ({ ...prev, [field.name]: next }))}
+                            />
                         ))}
 
                         <div>
-                            <label className={labelCls}>City</label>
+                            <label className={labelCls}>Cities</label>
                             <input
                                 name="city"
                                 value={filters.city}
                                 onChange={handleChange}
-                                placeholder="Any city"
+                                placeholder="e.g. Panchkula, Delhi"
                                 className={inputCls}
                             />
                         </div>

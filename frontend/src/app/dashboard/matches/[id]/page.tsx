@@ -8,6 +8,7 @@ import { ArrowLeft, Lock, Phone, User as UserIcon, ShieldCheck, AlertCircle, Fil
 import { useToast } from '@/context/ToastContext';
 import Link from 'next/link';
 import InterestButton from '@/components/InterestButton';
+import ReportBlock from '@/components/ReportBlock';
 import { useInterests } from '@/lib/useInterests';
 import { usePending } from '@/lib/usePending';
 
@@ -214,6 +215,8 @@ export default function MatchDetailPage() {
                     </div>
                 )}
             </div>
+
+            {user?.id !== profile?.user?.id && <ReportBlock profileId={profile.id} name={profile.fullName} />}
 
             {/* Details */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

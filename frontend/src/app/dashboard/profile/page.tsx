@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { toUploadableImage } from '@/lib/image';
 import ProfileCompletion from '@/components/ProfileCompletion';
+import BlockedList from '@/components/BlockedList';
 import { usePending } from '@/lib/usePending';
 import { useAuth } from '@/context/AuthContext';
 import { CheckCircle, Pencil, User as UserIcon, Calendar, ChevronLeft, ChevronRight, FileDown, Camera, Clock, QrCode, Share2, AlertCircle } from 'lucide-react';
@@ -785,7 +786,7 @@ export default function ProfilePage() {
                             <div className="border-t border-border pt-4">
                                 {membershipActive ? (
                                     <p className="text-[13px] text-muted-foreground">
-                                        <span className="font-semibold text-foreground">Premium membership active.</span> Your profile is highlighted and all features are unlocked.
+                                        <span className="font-semibold text-foreground">Premium membership active.</span> All member features are unlocked.
                                     </p>
                                 ) : (
                                     <div className="space-y-3">
@@ -801,6 +802,8 @@ export default function ProfilePage() {
                             </div>
                         </div>
                     </div>
+
+                    <BlockedList />
 
                     <div className="rounded-xl border border-border bg-surface shadow-card">
                         <div className="border-b border-border px-5 py-3.5">

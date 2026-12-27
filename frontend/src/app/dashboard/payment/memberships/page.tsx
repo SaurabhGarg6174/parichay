@@ -169,7 +169,7 @@ export default function MembershipsPage() {
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">Full access for 30 days.</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
-                        {['View contact details', 'Send interest', 'Priority support', 'Premium badge'].map((feature) => (
+                        {['View contact details', 'Send interest'].map((feature) => (
                             <li key={feature} className="flex items-start gap-2 text-[13px] text-muted-foreground">
                                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> {feature}
                             </li>
@@ -195,7 +195,7 @@ export default function MembershipsPage() {
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">Everything in Monthly, for a full year.</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
-                        {['All monthly features', 'Highlighted profile', 'Dedicated support', 'Uninterrupted access'].map((feature) => (
+                        {['All monthly features', 'No renewal for a full year'].map((feature) => (
                             <li key={feature} className="flex items-start gap-2 text-[13px] text-muted-foreground">
                                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> {feature}
                             </li>
@@ -212,7 +212,7 @@ export default function MembershipsPage() {
             </div>
 
             <p className="mt-4 text-xs text-faint">
-                Payments are processed securely through Razorpay. A GST invoice is emailed after every transaction.
+                Payments are processed securely through Razorpay. See our <a href="/refund" className="underline">refund policy</a>.
             </p>
         </div>
     );
