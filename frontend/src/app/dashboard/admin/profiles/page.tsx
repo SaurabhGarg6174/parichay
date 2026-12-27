@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useEffect, useState, Suspense } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { usePending } from '@/lib/usePending';
@@ -87,7 +89,7 @@ function AdminProfilesContent() {
                     setStats(statsRes.data.data);
                 }
             } catch (error: any) {
-                showToast(error.response?.data?.message || 'Failed to fetch metadata', 'error');
+                showToast(t(error.response?.data?.message || 'Failed to fetch metadata'), 'error');
             }
         };
         fetchStatuses();
@@ -125,7 +127,7 @@ function AdminProfilesContent() {
             const res = await api.get(`/admin/profiles/${profileId}`);
             setDetail(res.data.data);
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to load profile details', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to load profile details'), 'error');
         }
     };
 
@@ -139,12 +141,12 @@ function AdminProfilesContent() {
                 if (statusName !== statusFilter) {
                     setProfiles(prev => prev.filter(p => p.id !== profileId));
                 }
-                showToast(`Profile ${statusName.toLowerCase()} successfully`, 'success');
+                showToast(t(statusName === 'ACTIVE' ? 'Profile activated' : 'Profile deactivated'), 'success');
                 const statsRes = await api.get('/admin/stats');
                 if (statsRes.data?.success) setStats(statsRes.data.data);
             }
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to update status', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to update status'), 'error');
         }
     };
 
@@ -153,10 +155,10 @@ function AdminProfilesContent() {
             const res = await api.patch(`/admin/profiles/${profileId}/verification`, { verified: !currentVerified });
             if (res.data?.success) {
                 setProfiles(prev => prev.map(p => p.id === profileId ? { ...p, verified: !currentVerified } : p));
-                showToast(`Profile ${!currentVerified ? 'verified' : 'unverified'} successfully`, 'success');
+                showToast(t(!currentVerified ? 'Profile verified' : 'Verification removed'), 'success');
             }
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to update verification', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to update verification'), 'error');
         }
     };
 
@@ -188,9 +190,9 @@ function AdminProfilesContent() {
         <div className="space-y-5">
             <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <p className="text-xs text-faint">Admin / <span className="font-medium text-muted-foreground">Review Profiles</span></p>
-                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">Review profiles</h1>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">Manage and verify member bio-data submissions.</p>
+                    <p className="text-xs text-faint">{t('Admin /')}{' '}<span className="font-medium text-muted-foreground">{t('Review Profiles')}</span></p>
+                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">{t('Review profiles')}</h1>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Manage and verify member bio-data submissions.')}</p>
                 </div>
 
                 {/* Status segmented control */}
@@ -207,7 +209,7 @@ function AdminProfilesContent() {
                                 : 'text-muted-foreground hover:text-foreground'
                                 }`}
                         >
-                            {s.charAt(0) + s.slice(1).toLowerCase()}
+                            {t(s.charAt(0) + s.slice(1).toLowerCase())}
                         </button>
                     ))}
                 </div>
@@ -218,7 +220,7 @@ function AdminProfilesContent() {
                 {statCards.map((item) => (
                     <div key={item.label} className="rounded-xl border border-border bg-surface p-4 shadow-card">
                         <div className="flex items-center justify-between">
-                            <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">{item.label}</p>
+                            <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">{t(item.label)}</p>
                             <item.icon className={`h-4 w-4 ${item.color}`} aria-hidden />
                         </div>
                         <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{item.value}</p>
@@ -233,7 +235,7 @@ function AdminProfilesContent() {
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
                         <input
                             type="text"
-                            placeholder="Search by name or email…"
+                            placeholder={t('Search by name or email…')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             className="w-full rounded-lg border border-border-strong bg-surface py-2 pl-9 pr-3 text-[13.5px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -245,12 +247,12 @@ function AdminProfilesContent() {
                     <table className="w-full border-collapse text-left text-[13px]">
                         <thead>
                             <tr className="bg-surface-muted">
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Member</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Details</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Contact</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Verification</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Status</th>
-                                <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Actions</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Member')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Details')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Contact')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Verification')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Status')}</th>
+                                <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -271,9 +273,7 @@ function AdminProfilesContent() {
                                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
                                             <Filter className="h-6 w-6 text-faint" aria-hidden />
                                         </span>
-                                        <p className="mt-3 text-[13px] font-medium text-muted-foreground">
-                                            No profiles with status "{statusFilter.charAt(0) + statusFilter.slice(1).toLowerCase()}"
-                                        </p>
+                                        <p className="mt-3 text-[13px] font-medium text-muted-foreground">{t('No profiles with status "{status}"', { status: t(statusFilter.charAt(0) + statusFilter.slice(1).toLowerCase()) })}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -289,17 +289,17 @@ function AdminProfilesContent() {
                                                             className="h-full w-full object-cover"
                                                         />
                                                     ) : (
-                                                        <span className="text-[10px] font-semibold text-faint">NA</span>
+                                                        <span className="text-[10px] font-semibold text-faint">{t('NA')}</span>
                                                     )}
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-1.5">
                                                         <p className="font-semibold text-foreground">{profile.fullName}</p>
                                                         {profile.verified && (
-                                                            <ShieldCheck className="h-3.5 w-3.5 text-success" aria-label="Verified member" />
+                                                            <ShieldCheck className="h-3.5 w-3.5 text-success" aria-label={t('Verified member')} />
                                                         )}
                                                     </div>
-                                                    <p className="text-[12px] text-faint tabular-nums">ID #{profile.id}</p>
+                                                    <p className="text-[12px] text-faint tabular-nums">{t('ID #')}{profile.id}</p>
                                                 </div>
                                             </div>
                                         </td>
@@ -322,12 +322,12 @@ function AdminProfilesContent() {
                                         <td className="px-5 py-3.5">
                                             <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${profile.verified ? 'bg-success-subtle text-success' : 'bg-surface-muted text-muted-foreground'}`}>
                                                 <ShieldCheck className="h-3 w-3" aria-hidden />
-                                                {profile.verified ? 'Verified' : 'Unverified'}
+                                                {profile.verified ? t('Verified') : t('Unverified')}
                                             </span>
                                         </td>
                                         <td className="px-5 py-3.5">
                                             <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${getStatusBadge(profile.membershipStatus.name)}`}>
-                                                {profile.membershipStatus.name.charAt(0) + profile.membershipStatus.name.slice(1).toLowerCase()}
+                                                {t(profile.membershipStatus.name.charAt(0) + profile.membershipStatus.name.slice(1).toLowerCase())}
                                             </span>
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
@@ -335,8 +335,8 @@ function AdminProfilesContent() {
                                                 <button
                                                     onClick={() => openDetail(profile.id)}
                                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                                                    title="View details"
-                                                    aria-label={`View ${profile.fullName}`}
+                                                    title={t('View details')}
+                                                    aria-label={t('View {name}', { name: profile.fullName })}
                                                 >
                                                     <Eye className="h-4 w-4" aria-hidden />
                                                 </button>
@@ -346,8 +346,8 @@ function AdminProfilesContent() {
                                                         onClick={() => {
                                                                 setConfirmModal({
                                                                     isOpen: true,
-                                                                    title: `Confirm ${action.label.toLowerCase()}`,
-                                                                    message: `Are you sure you want to ${action.label.toLowerCase()} this profile?`,
+                                                                    title: t('Confirm {action}', { action: t(action.label).toLowerCase() }),
+                                                                    message: t('Are you sure you want to {action} this profile?', { action: t(action.label).toLowerCase() }),
                                                                     action: () => {
                                                                         pending.run(`status-${profile.id}`, () =>
                                                                             handleStatusUpdate(profile.id, (action.code === 'ACTIVATE' || action.code === 'REACTIVATE') ? 'ACTIVE' : 'INACTIVE'));
@@ -361,14 +361,14 @@ function AdminProfilesContent() {
                                                                 ? 'text-success hover:bg-success-subtle'
                                                                 : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground'}`}
                                                         title={action.label}
-                                                        aria-label={`${action.label} ${profile.fullName}`}
+                                                        aria-label={`${t(action.label)} ${profile.fullName}`}
                                                     >
                                                         {action.code === 'APPROVE' && <Check className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'REJECT' && <X className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'ACTIVATE' && <Check className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'REACTIVATE' && <Check className="h-4 w-4" aria-hidden />}
                                                         {action.code === 'DEACTIVATE' && <X className="h-4 w-4" aria-hidden />}
-                                                        {['VIEW', 'APPROVE', 'REJECT', 'ACTIVATE', 'DEACTIVATE', 'REACTIVATE'].indexOf(action.code) === -1 && <span className="text-xs">{action.label}</span>}
+                                                        {['VIEW', 'APPROVE', 'REJECT', 'ACTIVATE', 'DEACTIVATE', 'REACTIVATE'].indexOf(action.code) === -1 && <span className="text-xs">{t(action.label)}</span>}
                                                     </button>
                                                 ))}
 
@@ -376,8 +376,8 @@ function AdminProfilesContent() {
                                                     onClick={() => pending.run(`verify-${profile.id}`, () => handleToggleVerification(profile.id, profile.verified))}
                                                     disabled={pending.isPending(`verify-${profile.id}`)}
                                                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${profile.verified ? 'text-success hover:bg-success-subtle' : 'text-faint hover:bg-surface-muted hover:text-foreground'}`}
-                                                    title={profile.verified ? 'Revoke verification' : 'Verify profile'}
-                                                    aria-label={`${profile.verified ? 'Revoke verification for' : 'Verify'} ${profile.fullName}`}
+                                                    title={profile.verified ? t('Revoke verification') : t('Verify profile')}
+                                                    aria-label={t(profile.verified ? 'Revoke verification for {name}' : 'Verify {name}', { name: profile.fullName })}
                                                 >
                                                     {profile.verified ? <ShieldCheck className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />}
                                                 </button>
@@ -391,15 +391,14 @@ function AdminProfilesContent() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                    <p className="text-[12.5px] text-muted-foreground tabular-nums">
-                        Page {page + 1} of {totalPages || 1}
+                    <p className="text-[12.5px] text-muted-foreground tabular-nums">{t('Page')}{' '}{page + 1}{' '}{t('of')}{' '}{totalPages || 1}
                     </p>
                     <div className="flex items-center gap-1.5">
                         <button
                             disabled={page === 0}
                             onClick={() => setPage(page - 1)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong text-muted-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Previous page"
+                            aria-label={t('Previous page')}
                         >
                             <ChevronLeft className="h-4 w-4" aria-hidden />
                         </button>
@@ -407,7 +406,7 @@ function AdminProfilesContent() {
                             disabled={page >= totalPages - 1 || totalPages === 0}
                             onClick={() => setPage(page + 1)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong text-muted-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Next page"
+                            aria-label={t('Next page')}
                         >
                             <ChevronRight className="h-4 w-4" aria-hidden />
                         </button>
@@ -415,7 +414,7 @@ function AdminProfilesContent() {
                 </div>
             </div>
 
-            <Modal isOpen={!!detail} onClose={() => setDetail(null)} title={detail?.fullName || 'Profile'}>
+            <Modal isOpen={!!detail} onClose={() => setDetail(null)} title={detail?.fullName || t('Profile')}>
                 {detail && (
                     <div className="space-y-4">
                         {detail.photoUrl && (
@@ -436,8 +435,8 @@ function AdminProfilesContent() {
                                 ['Address', [detail.familyAddress, detail.familyCity, detail.familyState].filter(Boolean).join(', ')],
                             ].map(([label, value]) => (
                                 <div key={label as string}>
-                                    <dt className="text-[11.5px] text-faint">{label}</dt>
-                                    <dd className="text-[13px] font-medium text-foreground">{value || 'Not specified'}</dd>
+                                    <dt className="text-[11.5px] text-faint">{t(label)}</dt>
+                                    <dd className="text-[13px] font-medium text-foreground">{t(String(value || 'Not specified'))}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -454,16 +453,12 @@ function AdminProfilesContent() {
                         <button
                             onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
                             className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
-                        >
-                            Cancel
-                        </button>
+                        >{t('Cancel')}</button>
                         <button
                             onClick={() => pending.run('confirm', async () => confirmModal.action())}
                             disabled={pending.isPending('confirm')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                        >
-                            Confirm
-                        </button>
+                        >{t('Confirm')}</button>
                     </>
                 }
             >
@@ -471,7 +466,7 @@ function AdminProfilesContent() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-warning-subtle">
                         <AlertCircle className="h-4.5 w-4.5 text-warning" aria-hidden />
                     </span>
-                    <p className="text-[13.5px] text-muted-foreground">{confirmModal.message}</p>
+                    <p className="text-[13.5px] text-muted-foreground">{t(confirmModal.message)}</p>
                 </div>
             </Modal>
         </div>

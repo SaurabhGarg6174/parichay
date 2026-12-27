@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useAuth } from '@/context/AuthContext';
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
@@ -62,7 +64,7 @@ export default function AdminUsersPage() {
                 setAvailableActions(res.data.data.actions || []);
             }
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to fetch users', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to fetch users'), 'error');
         } finally {
             setLoading(false);
         }
@@ -86,17 +88,17 @@ export default function AdminUsersPage() {
         setConfirmModal({
             isOpen: true,
             title: currentEnabled ? 'Deactivate user' : 'Activate user',
-            message: `Are you sure you want to ${currentEnabled ? 'deactivate' : 'activate'} this user account?`,
+            message: t(currentEnabled ? 'Are you sure you want to deactivate this user account?' : 'Are you sure you want to activate this user account?'),
             action: async () => {
                 try {
                     const res = await api.patch(`/admin/users/${userId}/status`, { enabled: !currentEnabled });
                     if (res.data?.success) {
                         setUsers(prev => prev.filter(u => u.id !== userId));
                         setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                        showToast(`User ${currentEnabled ? 'deactivated' : 'activated'} successfully`, 'success');
+                        showToast(t(currentEnabled ? 'User deactivated' : 'User activated'), 'success');
                     }
                 } catch (error: any) {
-                    showToast(error.response?.data?.message || 'Failed to update status', 'error');
+                    showToast(t(error.response?.data?.message || 'Failed to update status'), 'error');
                 }
             }
         });
@@ -106,17 +108,17 @@ export default function AdminUsersPage() {
         setConfirmModal({
             isOpen: true,
             title: 'Delete user permanently',
-            message: 'Are you sure you want to permanently delete this user? This action cannot be undone.',
+            message: t('Are you sure you want to permanently delete this user? This action cannot be undone.'),
             action: async () => {
                 try {
                     const res = await api.delete(`/admin/users/${userId}`);
                     if (res.data?.success) {
                         setUsers(prev => prev.filter(u => u.id !== userId));
                         setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                        showToast('User deleted permanently', 'success');
+                        showToast(t('User deleted permanently'), 'success');
                     }
                 } catch (error: any) {
-                    showToast(error.response?.data?.message || 'Failed to delete user', 'error');
+                    showToast(t(error.response?.data?.message || 'Failed to delete user'), 'error');
                 }
             }
         });
@@ -135,10 +137,10 @@ export default function AdminUsersPage() {
                     setUsers(prev => [res.data.data, ...prev]);
                 }
                 setCreateModal({ isOpen: false, user: { email: '', fullName: '', roles: ['USER'], password: '' } });
-                showToast('User created successfully', 'success');
+                showToast(t('User created successfully'), 'success');
             }
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to create user', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to create user'), 'error');
         }
     };
 
@@ -154,10 +156,10 @@ export default function AdminUsersPage() {
             if (res.data?.success) {
                 setUsers(prev => prev.map(u => u.id === editModal.user?.id ? res.data.data : u));
                 setEditModal({ isOpen: false, user: null });
-                showToast('User updated successfully', 'success');
+                showToast(t('User updated successfully'), 'success');
             }
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Failed to update user', 'error');
+            showToast(t(error.response?.data?.message || 'Failed to update user'), 'error');
         }
     };
 
@@ -181,7 +183,7 @@ export default function AdminUsersPage() {
                         : 'border-border-strong bg-surface text-muted-foreground hover:bg-surface-hover hover:text-foreground'
                         }`}
                 >
-                    {role}
+                    {t(role)}
                 </button>
             ))}
         </div>
@@ -202,9 +204,9 @@ export default function AdminUsersPage() {
         <div className="space-y-5">
             <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <p className="text-xs text-faint">Admin / <span className="font-medium text-muted-foreground">Users</span></p>
-                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">User management</h1>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">Manage system users, roles and access status.</p>
+                    <p className="text-xs text-faint">{t('Admin /')}{' '}<span className="font-medium text-muted-foreground">{t('Users')}</span></p>
+                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">{t('User management')}</h1>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Manage system users, roles and access status.')}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -213,23 +215,17 @@ export default function AdminUsersPage() {
                         <button
                             onClick={() => { setActiveTab('active'); setPage(0); }}
                             className={`rounded-md px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${activeTab === 'active' ? 'bg-surface text-foreground shadow-card' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                            Active
-                        </button>
+                        >{t('Active')}</button>
                         <button
                             onClick={() => { setActiveTab('inactive'); setPage(0); }}
                             className={`rounded-md px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${activeTab === 'inactive' ? 'bg-surface text-foreground shadow-card' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                            Inactive
-                        </button>
+                        >{t('Inactive')}</button>
                     </div>
                     <button
                         onClick={() => setCreateModal(prev => ({ ...prev, isOpen: true }))}
                         className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                     >
-                        <UserPlus className="h-4 w-4" aria-hidden />
-                        Create user
-                    </button>
+                        <UserPlus className="h-4 w-4" aria-hidden />{t('Create user')}</button>
                 </div>
             </header>
 
@@ -238,10 +234,10 @@ export default function AdminUsersPage() {
                     <table className="w-full border-collapse text-left text-[13px]">
                         <thead>
                             <tr className="bg-surface-muted">
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">User</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Email</th>
-                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Roles</th>
-                                <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">Actions</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('User')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Email')}</th>
+                                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Roles')}</th>
+                                <th className="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -260,7 +256,7 @@ export default function AdminUsersPage() {
                                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
                                             <Users className="h-6 w-6 text-faint" aria-hidden />
                                         </span>
-                                        <p className="mt-3 text-[13px] font-medium text-muted-foreground">No {activeTab} users found</p>
+                                        <p className="mt-3 text-[13px] font-medium text-muted-foreground">{t(activeTab === 'active' ? 'No active users found' : 'No inactive users found')}</p>
                                     </td>
                                 </tr>
                             ) : (
@@ -284,7 +280,7 @@ export default function AdminUsersPage() {
                                                         key={role}
                                                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${role === 'ADMIN' ? 'bg-primary-subtle text-primary' : 'bg-surface-muted text-muted-foreground'}`}
                                                     >
-                                                        {role.charAt(0) + role.slice(1).toLowerCase()}
+                                                        {t(role.charAt(0) + role.slice(1).toLowerCase())}
                                                     </span>
                                                 ))}
                                             </div>
@@ -294,8 +290,8 @@ export default function AdminUsersPage() {
                                                 <button
                                                     onClick={() => setEditModal({ isOpen: true, user: userItem })}
                                                     className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                                                    title="Edit user"
-                                                    aria-label={`Edit ${userItem.fullName}`}
+                                                    title={t('Edit user')}
+                                                    aria-label={t('Edit {name}', { name: userItem.fullName })}
                                                 >
                                                     <Pencil className="h-4 w-4" aria-hidden />
                                                 </button>
@@ -303,8 +299,8 @@ export default function AdminUsersPage() {
                                                 <button
                                                     onClick={() => handleToggleStatus(userItem.id, userItem.enabled)}
                                                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${userItem.enabled ? 'text-warning hover:bg-warning-subtle' : 'text-success hover:bg-success-subtle'}`}
-                                                    title={userItem.enabled ? 'Deactivate' : 'Activate'}
-                                                    aria-label={`${userItem.enabled ? 'Deactivate' : 'Activate'} ${userItem.fullName}`}
+                                                    title={userItem.enabled ? t('Deactivate') : t('Activate')}
+                                                    aria-label={t(userItem.enabled ? 'Deactivate {name}' : 'Activate {name}', { name: userItem.fullName })}
                                                 >
                                                     {userItem.enabled ? <Slash className="h-4 w-4" aria-hidden /> : <CheckCircle className="h-4 w-4" aria-hidden />}
                                                 </button>
@@ -313,8 +309,8 @@ export default function AdminUsersPage() {
                                                     <button
                                                         onClick={() => handleDelete(userItem.id)}
                                                         className="flex h-8 w-8 items-center justify-center rounded-lg text-danger transition-colors hover:bg-danger-subtle"
-                                                        title="Delete user"
-                                                        aria-label={`Delete ${userItem.fullName}`}
+                                                        title={t('Delete user')}
+                                                        aria-label={t('Delete {name}', { name: userItem.fullName })}
                                                     >
                                                         <Trash2 className="h-4 w-4" aria-hidden />
                                                     </button>
@@ -329,15 +325,14 @@ export default function AdminUsersPage() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-border px-5 py-3">
-                    <p className="text-[12.5px] text-muted-foreground tabular-nums">
-                        Page {page + 1} of {totalPages || 1}
+                    <p className="text-[12.5px] text-muted-foreground tabular-nums">{t('Page')}{' '}{page + 1}{' '}{t('of')}{' '}{totalPages || 1}
                     </p>
                     <div className="flex items-center gap-1.5">
                         <button
                             disabled={page === 0}
                             onClick={() => setPage(page - 1)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong text-muted-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Previous page"
+                            aria-label={t('Previous page')}
                         >
                             <ChevronLeft className="h-4 w-4" aria-hidden />
                         </button>
@@ -345,7 +340,7 @@ export default function AdminUsersPage() {
                             disabled={page >= totalPages - 1 || totalPages === 0}
                             onClick={() => setPage(page + 1)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong text-muted-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Next page"
+                            aria-label={t('Next page')}
                         >
                             <ChevronRight className="h-4 w-4" aria-hidden />
                         </button>
@@ -357,22 +352,18 @@ export default function AdminUsersPage() {
             <Modal
                 isOpen={confirmModal.isOpen}
                 onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-                title={confirmModal.title}
+                title={t(confirmModal.title)}
                 footer={
                     <>
                         <button
                             onClick={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
                             className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
-                        >
-                            Cancel
-                        </button>
+                        >{t('Cancel')}</button>
                         <button
                             onClick={() => pending.run('confirm', async () => confirmModal.action())}
                             disabled={pending.isPending('confirm')}
                             className={`rounded-lg px-4 py-2 text-[13px] font-semibold text-white transition-colors ${confirmModal.title.toLowerCase().includes('delete') ? 'bg-danger hover:opacity-90' : 'bg-primary hover:bg-primary-hover'}`}
-                        >
-                            Confirm
-                        </button>
+                        >{t('Confirm')}</button>
                     </>
                 }
             >
@@ -382,7 +373,7 @@ export default function AdminUsersPage() {
                             ? <Trash2 className="h-4.5 w-4.5 text-danger" aria-hidden />
                             : <AlertCircle className="h-4.5 w-4.5 text-warning" aria-hidden />}
                     </span>
-                    <p className="text-[13.5px] text-muted-foreground">{confirmModal.message}</p>
+                    <p className="text-[13.5px] text-muted-foreground">{t(confirmModal.message)}</p>
                 </div>
             </Modal>
 
@@ -390,29 +381,25 @@ export default function AdminUsersPage() {
             <Modal
                 isOpen={editModal.isOpen}
                 onClose={() => setEditModal({ isOpen: false, user: null })}
-                title="Edit user"
+                title={t('Edit user')}
                 footer={
                     <>
                         <button
                             onClick={() => setEditModal({ isOpen: false, user: null })}
                             className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
-                        >
-                            Cancel
-                        </button>
+                        >{t('Cancel')}</button>
                         <button
                             type="submit"
                             form="edit-user-form"
                             disabled={pending.isPending('submitUpdateUser')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                        >
-                            Save changes
-                        </button>
+                        >{t('Save changes')}</button>
                     </>
                 }
             >
                 <form id="edit-user-form" onSubmit={handleUpdateUser} className="space-y-4">
                     <div>
-                        <label className={labelCls}>Email address</label>
+                        <label className={labelCls}>{t('Email address')}</label>
                         <input
                             type="email"
                             value={editModal.user?.email || ''}
@@ -423,7 +410,7 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                        <label className={labelCls}>Full name</label>
+                        <label className={labelCls}>{t('Full name')}</label>
                         <input
                             type="text"
                             value={editModal.user?.fullName || ''}
@@ -434,7 +421,7 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                        <label className={labelCls}>Roles</label>
+                        <label className={labelCls}>{t('Roles')}</label>
                         <RoleToggle
                             roles={editModal.user?.roles || []}
                             onToggle={(role) => {
@@ -442,7 +429,7 @@ export default function AdminUsersPage() {
                                 setEditModal(prev => ({ ...prev, user: prev.user ? { ...prev.user, roles: toggleRole(prev.user.roles, role) } : null }));
                             }}
                         />
-                        <p className="mt-1.5 text-[11.5px] text-faint">Click to toggle. At least one role must stay assigned.</p>
+                        <p className="mt-1.5 text-[11.5px] text-faint">{t('Click to toggle. At least one role must stay assigned.')}</p>
                     </div>
                 </form>
             </Modal>
@@ -451,32 +438,28 @@ export default function AdminUsersPage() {
             <Modal
                 isOpen={createModal.isOpen}
                 onClose={() => setCreateModal({ isOpen: false, user: { email: '', fullName: '', roles: ['USER'], password: '' } })}
-                title="Create user"
+                title={t('Create user')}
                 footer={
                     <>
                         <button
                             onClick={() => setCreateModal({ isOpen: false, user: { email: '', fullName: '', roles: ['USER'], password: '' } })}
                             className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
-                        >
-                            Cancel
-                        </button>
+                        >{t('Cancel')}</button>
                         <button
                             type="submit"
                             form="create-user-form"
                             disabled={pending.isPending('submitCreateUser')}
                             className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                        >
-                            Create account
-                        </button>
+                        >{t('Create account')}</button>
                     </>
                 }
             >
                 <form id="create-user-form" onSubmit={handleCreateUser} className="space-y-4">
                     <div>
-                        <label className={labelCls}>Full name</label>
+                        <label className={labelCls}>{t('Full name')}</label>
                         <input
                             type="text"
-                            placeholder="Enter full name"
+                            placeholder={t('Enter full name')}
                             value={createModal.user.fullName}
                             onChange={(e) => setCreateModal(prev => ({ ...prev, user: { ...prev.user, fullName: e.target.value } }))}
                             className={inputCls}
@@ -485,10 +468,10 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                        <label className={labelCls}>Email address</label>
+                        <label className={labelCls}>{t('Email address')}</label>
                         <input
                             type="email"
-                            placeholder="name@example.com"
+                            placeholder={t('name@example.com')}
                             value={createModal.user.email}
                             onChange={(e) => setCreateModal(prev => ({ ...prev, user: { ...prev.user, email: e.target.value } }))}
                             className={inputCls}
@@ -497,11 +480,11 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                        <label className={labelCls}>Password</label>
+                        <label className={labelCls}>{t('Password')}</label>
                         <div className="relative">
                             <input
                                 type={showCreatePassword ? 'text' : 'password'}
-                                placeholder="Minimum 6 characters"
+                                placeholder={t('Minimum 6 characters')}
                                 value={createModal.user.password}
                                 onChange={(e) => setCreateModal(prev => ({ ...prev, user: { ...prev.user, password: e.target.value } }))}
                                 className={`${inputCls} pr-11`}
@@ -513,7 +496,7 @@ export default function AdminUsersPage() {
                                 onClick={() => setShowCreatePassword(prev => !prev)}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-faint transition-colors hover:text-foreground"
                                 tabIndex={-1}
-                                aria-label={showCreatePassword ? 'Hide password' : 'Show password'}
+                                aria-label={showCreatePassword ? t('Hide password') : t('Show password')}
                             >
                                 {showCreatePassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
                             </button>
@@ -521,7 +504,7 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                        <label className={labelCls}>Roles</label>
+                        <label className={labelCls}>{t('Roles')}</label>
                         <RoleToggle
                             roles={createModal.user.roles}
                             onToggle={(role) => setCreateModal(prev => ({ ...prev, user: { ...prev.user, roles: toggleRole(prev.user.roles, role) } }))}

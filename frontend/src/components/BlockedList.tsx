@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
@@ -27,16 +29,16 @@ export default function BlockedList() {
         try {
             await api.delete(`/profiles/${id}/block`);
             setItems((prev) => prev.filter((i) => i.profileId !== id));
-            showToast('Profile unblocked', 'success');
+            showToast(t('Profile unblocked'), 'success');
         } catch {
-            showToast('Could not unblock', 'error');
+            showToast(t('Could not unblock'), 'error');
         }
     });
 
     return (
         <div className="rounded-xl border border-border bg-surface shadow-card">
             <div className="border-b border-border px-5 py-3.5">
-                <h3 className="text-sm font-semibold text-foreground">Blocked profiles</h3>
+                <h3 className="text-sm font-semibold text-foreground">{t('Blocked profiles')}</h3>
             </div>
             <ul className="divide-y divide-border px-5">
                 {items.map((item) => (
@@ -47,9 +49,7 @@ export default function BlockedList() {
                             onClick={() => unblock(item.profileId)}
                             disabled={pending.isPending(`unblock-${item.profileId}`)}
                             className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-surface-hover"
-                        >
-                            Unblock
-                        </button>
+                        >{t('Unblock')}</button>
                     </li>
                 ))}
             </ul>

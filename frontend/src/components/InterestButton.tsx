@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { Check, Send } from 'lucide-react';
 import type { useInterests } from '@/lib/useInterests';
 
@@ -28,7 +30,7 @@ export default function InterestButton({ profileId, interests, className = '' }:
             className={`flex items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-default disabled:bg-surface-muted disabled:text-muted-foreground ${className}`}
         >
             {connected ? <Check className="h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
-            {interests.isSending(profileId) ? 'Sending…' : label}
+            {interests.isSending(profileId) ? t('Sending…') : label}
         </button>
     );
 }

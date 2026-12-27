@@ -1,5 +1,7 @@
 'use client';
 
+import { locale, t } from '@/lib/i18n';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { Phone, User as UserIcon } from 'lucide-react';
@@ -21,12 +23,12 @@ export default function InterestsPage() {
     return (
         <div className="space-y-5">
             <header>
-                <h1 className="text-[21px] font-semibold tracking-tight text-foreground">Interests</h1>
-                <p className="mt-0.5 text-[13px] text-muted-foreground">Interests you have received and sent.</p>
+                <h1 className="text-[21px] font-semibold tracking-tight text-foreground">{t('Interests')}</h1>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Interests you have received and sent.')}</p>
             </header>
 
             <div className="flex w-fit items-center gap-0.5 rounded-lg border border-border bg-surface-muted p-0.5">
-                {([['received', `Received${waiting ? ` (${waiting} new)` : ''}`], ['sent', `Sent (${sent.length})`]] as const).map(([key, label]) => (
+                {([['received', waiting ? t('Received ({count} new)', { count: waiting }) : t('Received')], ['sent', t('Sent ({count})', { count: sent.length })]] as const).map(([key, label]) => (
                     <button
                         key={key}
                         onClick={() => setTab(key)}
@@ -38,15 +40,13 @@ export default function InterestsPage() {
             </div>
 
             {loading ? (
-                <p className="text-[13px] text-muted-foreground">Loading…</p>
+                <p className="text-[13px] text-muted-foreground">{t('Loading…')}</p>
             ) : items.length === 0 ? (
                 <div className="rounded-xl border border-border bg-surface px-6 py-12 text-center shadow-card">
                     <p className="text-[13px] text-muted-foreground">
-                        {tab === 'received' ? 'No interests received yet.' : 'You have not sent any interest yet.'}
+                        {tab === 'received' ? t('No interests received yet.') : t('You have not sent any interest yet.')}
                     </p>
-                    <Link href="/dashboard/matches" className="mt-3 inline-block text-[13px] font-semibold text-primary hover:underline">
-                        Browse matches
-                    </Link>
+                    <Link href="/dashboard/matches" className="mt-3 inline-block text-[13px] font-semibold text-primary hover:underline">{t('Browse matches')}</Link>
                 </div>
             ) : (
                 <ul className="divide-y divide-border rounded-xl border border-border bg-surface shadow-card">
@@ -64,7 +64,7 @@ export default function InterestsPage() {
                                     {item.profile.fullName}
                                 </Link>
                                 <p className="text-[12.5px] text-muted-foreground">
-                                    {[item.profile.familyCity, new Date(item.createdAt).toLocaleDateString('en-IN')].filter(Boolean).join(' · ')}
+                                    {[item.profile.familyCity, new Date(item.createdAt).toLocaleDateString(locale())].filter(Boolean).join(' · ')}
                                 </p>
                             </div>
                             {item.status === 'ACCEPTED' && /^\d+$/.test(item.profile.contactNumber) && (
@@ -78,20 +78,16 @@ export default function InterestsPage() {
                                         onClick={() => respond(item.id, 'ACCEPTED')}
                                         disabled={isResponding(item.id)}
                                         className="rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-primary-hover"
-                                    >
-                                        Accept
-                                    </button>
+                                    >{t('Accept')}</button>
                                     <button
                                         onClick={() => respond(item.id, 'DECLINED')}
                                         disabled={isResponding(item.id)}
                                         className="rounded-lg border border-border-strong px-3.5 py-2 text-[13px] font-semibold text-foreground hover:bg-surface-hover"
-                                    >
-                                        Decline
-                                    </button>
+                                    >{t('Decline')}</button>
                                 </div>
                             ) : (
                                 <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${BADGE[item.status]}`}>
-                                    {item.status.charAt(0) + item.status.slice(1).toLowerCase()}
+                                    {t(item.status.charAt(0) + item.status.slice(1).toLowerCase())}
                                 </span>
                             )}
                         </li>

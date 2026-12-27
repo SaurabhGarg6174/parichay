@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
@@ -22,7 +24,7 @@ export default function ForgotPassword() {
             // Always show the same message, whether or not the email is registered.
             setSubmitted(true);
         } catch (err: any) {
-            setError(err?.response?.data?.message || 'Something went wrong. Please try again.');
+            setError(t(err?.response?.data?.message || 'Something went wrong. Please try again.'));
         } finally {
             setLoading(false);
         }
@@ -30,31 +32,27 @@ export default function ForgotPassword() {
 
     return (
         <AuthCard
-            title="Forgot password"
+            title={t('Forgot password')}
             subtitle={submitted ? undefined : "Enter your account email and we'll send you a reset link."}
         >
             {submitted ? (
                 <>
-                    <p className="rounded-lg border border-success/40 bg-success-subtle px-3.5 py-3 text-[13px] text-foreground">
-                        If an account exists for <span className="font-semibold">{email}</span>, a password reset link has been sent to it.
-                    </p>
+                    <p className="rounded-lg border border-success/40 bg-success-subtle px-3.5 py-3 text-[13px] text-foreground">{t('If an account exists for')}{' '}<span className="font-semibold">{email}</span>{t(', a password reset link has been sent to it.')}</p>
                     <Link
                         href="/login"
                         className="mt-4 block w-full rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-                    >
-                        Back to sign in
-                    </Link>
+                    >{t('Back to sign in')}</Link>
                 </>
             ) : (
                 <>
                     {error && (
                         <p className="mb-4 rounded-lg border border-danger/30 bg-danger-subtle px-3.5 py-2.5 text-[13px] text-danger">
-                            {error}
+                            {t(error)}
                         </p>
                     )}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="email" className="block text-[12.5px] font-semibold text-foreground">Email address</label>
+                            <label htmlFor="email" className="block text-[12.5px] font-semibold text-foreground">{t('Email address')}</label>
                             <input
                                 id="email"
                                 type="email"
@@ -62,7 +60,7 @@ export default function ForgotPassword() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className={inputCls}
-                                placeholder="name@example.com"
+                                placeholder={t('name@example.com')}
                             />
                         </div>
                         <button
@@ -70,15 +68,14 @@ export default function ForgotPassword() {
                             disabled={loading}
                             className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            {loading ? 'Sending…' : 'Send reset link'}
+                            {loading ? t('Sending…') : t('Send reset link')}
                         </button>
                     </form>
                 </>
             )}
 
-            <p className="mt-5 text-center text-[13px] text-muted-foreground">
-                Remembered your password?{' '}
-                <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
+            <p className="mt-5 text-center text-[13px] text-muted-foreground">{t('Remembered your password?')}{' '}
+                <Link href="/login" className="font-semibold text-primary hover:underline">{t('Sign in')}</Link>
             </p>
         </AuthCard>
     );

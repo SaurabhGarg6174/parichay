@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useAuth } from '@/context/AuthContext';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
@@ -84,9 +86,9 @@ export default function Dashboard() {
 
     const greeting = (() => {
         const h = new Date().getHours();
-        if (h < 12) return 'Good morning';
-        if (h < 17) return 'Good afternoon';
-        return 'Good evening';
+        if (h < 12) return t('Good morning');
+        if (h < 17) return t('Good afternoon');
+        return t('Good evening');
     })();
 
     const firstName = memberProfile?.fullName?.split(' ')[0] || user?.email.split('@')[0];
@@ -96,10 +98,10 @@ export default function Dashboard() {
             <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h1 className="text-[21px] font-semibold tracking-tight text-foreground">
-                        {isAdmin ? 'Admin dashboard' : `${greeting}, ${firstName}`}
+                        {isAdmin ? t('Admin dashboard') : `${greeting}, ${firstName}`}
                     </h1>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
-                        {isAdmin ? 'Platform overview and moderation queue.' : "Here's where your profile stands today."}
+                        {isAdmin ? t('Platform overview and moderation queue.') : t('Here\'s where your profile stands today.')}
                     </p>
                 </div>
                 {!isAdmin && (
@@ -108,14 +110,12 @@ export default function Dashboard() {
                             href="/dashboard/profile"
                             className="rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                         >
-                            {memberProfile ? 'Edit bio-data' : 'Create bio-data'}
+                            {memberProfile ? t('Edit bio-data') : t('Create bio-data')}
                         </Link>
                         <Link
                             href="/dashboard/matches"
                             className="rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                        >
-                            Browse matches
-                        </Link>
+                        >{t('Browse matches')}</Link>
                     </div>
                 )}
             </header>
@@ -142,7 +142,7 @@ function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
                 {statCards.map((stat) => (
                     <div key={stat.label} className="rounded-xl border border-border bg-surface p-4 shadow-card">
                         <div className="flex items-center justify-between">
-                            <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">{stat.label}</p>
+                            <p className="text-[11.5px] font-semibold uppercase tracking-[0.05em] text-faint">{t(stat.label)}</p>
                             <stat.icon className={`h-4 w-4 ${stat.color}`} aria-hidden />
                         </div>
                         <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{stat.count}</p>
@@ -159,10 +159,9 @@ function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-warning-subtle">
                             <FileText className="h-4.5 w-4.5 text-warning" aria-hidden />
                         </span>
-                        <h3 className="mt-4 text-[15px] font-semibold text-foreground">Review pipeline</h3>
-                        <p className="mt-1 text-[13px] text-muted-foreground">Review and approve pending member bio-data submissions.</p>
-                        <span className="mt-4 flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
-                            Open pipeline <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        <h3 className="mt-4 text-[15px] font-semibold text-foreground">{t('Review pipeline')}</h3>
+                        <p className="mt-1 text-[13px] text-muted-foreground">{t('Review and approve pending member bio-data submissions.')}</p>
+                        <span className="mt-4 flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">{t('Open pipeline')}{' '}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                         </span>
                     </Link>
 
@@ -173,10 +172,9 @@ function AdminDashboardView({ stats }: { stats: AdminStats | null }) {
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-info-subtle">
                             <Users className="h-4.5 w-4.5 text-info" aria-hidden />
                         </span>
-                        <h3 className="mt-4 text-[15px] font-semibold text-foreground">Manage users</h3>
-                        <p className="mt-1 text-[13px] text-muted-foreground">Manage system users, permissions, and roles.</p>
-                        <span className="mt-4 flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
-                            Open users <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        <h3 className="mt-4 text-[15px] font-semibold text-foreground">{t('Manage users')}</h3>
+                        <p className="mt-1 text-[13px] text-muted-foreground">{t('Manage system users, permissions, and roles.')}</p>
+                        <span className="mt-4 flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">{t('Open users')}{' '}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                         </span>
                     </Link>
                 </div>
@@ -241,28 +239,24 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                         </span>
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-[15px] font-semibold text-foreground">Profile status</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">{t('Profile status')}</h3>
                                 <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${statusInfo.badge}`}>
-                                    {statusInfo.label}
+                                    {t(statusInfo.label)}
                                 </span>
                             </div>
-                            <p className="mt-1 text-[13px] text-muted-foreground">{statusInfo.message}</p>
+                            <p className="mt-1 text-[13px] text-muted-foreground">{t(statusInfo.message)}</p>
                         </div>
                         {status === 'NOT_SUBMITTED' && (
                             <Link
                                 href="/dashboard/profile"
                                 className="shrink-0 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                            >
-                                Get started
-                            </Link>
+                            >{t('Get started')}</Link>
                         )}
                         {status === 'PENDING' && (
                             <Link
                                 href="/dashboard/payment/memberships"
                                 className="shrink-0 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                            >
-                                Activate membership
-                            </Link>
+                            >{t('Activate membership')}</Link>
                         )}
                     </div>
                 </div>
@@ -272,19 +266,15 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                 {/* Shortlist */}
                 <div className="rounded-xl border border-border bg-surface shadow-card">
                     <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-                        <h3 className="text-sm font-semibold text-foreground">Your shortlist</h3>
-                        <Link href="/dashboard/matches?tab=shortlisted" className="text-[12.5px] font-semibold text-primary hover:underline">
-                            View all
-                        </Link>
+                        <h3 className="text-sm font-semibold text-foreground">{t('Your shortlist')}</h3>
+                        <Link href="/dashboard/matches?tab=shortlisted" className="text-[12.5px] font-semibold text-primary hover:underline">{t('View all')}</Link>
                     </div>
                     {shortlist.length === 0 ? (
                         <div className="flex items-center gap-3 px-5 py-4">
                             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-subtle">
                                 <Heart className="h-4.5 w-4.5 text-primary" aria-hidden />
                             </span>
-                            <p className="text-[13px] text-muted-foreground">
-                                Profiles you shortlist while browsing matches appear here for quick comparison.
-                            </p>
+                            <p className="text-[13px] text-muted-foreground">{t('Profiles you shortlist while browsing matches appear here for quick comparison.')}</p>
                         </div>
                     ) : (
                         <ul className="divide-y divide-border px-5">
@@ -303,7 +293,7 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                 {/* Quick actions */}
                 <div className="rounded-xl border border-border bg-surface shadow-card">
                     <div className="border-b border-border px-5 py-3.5">
-                        <h3 className="text-sm font-semibold text-foreground">Quick actions</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t('Quick actions')}</h3>
                     </div>
                     <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-2">
                         {quickActions.map((action) => (
@@ -313,7 +303,7 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                                 className="flex items-center gap-2.5 rounded-lg border border-border px-3.5 py-2.5 text-[13px] font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover"
                             >
                                 <action.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
-                                {action.label}
+                                {t(action.label)}
                             </Link>
                         ))}
                     </div>
@@ -325,30 +315,22 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                 <div className="rounded-xl border border-border bg-surface shadow-card">
                     <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
                         <Bell className="h-4 w-4 text-muted-foreground" aria-hidden />
-                        <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
+                        <h3 className="text-sm font-semibold text-foreground">{t('Notifications')}</h3>
                         {notifications.length > 0 && (
-                            <button type="button" onClick={clearAll} disabled={clearing} className="ml-auto text-[12.5px] font-semibold text-primary hover:underline">
-                                Clear all
-                            </button>
+                            <button type="button" onClick={clearAll} disabled={clearing} className="ml-auto text-[12.5px] font-semibold text-primary hover:underline">{t('Clear all')}</button>
                         )}
                     </div>
                     {notifications.length === 0 ? (
-                        <p className="px-5 py-4 text-[12.5px] text-muted-foreground">
-                            Nothing yet. Interests, photo requests and membership updates appear here.
-                        </p>
+                        <p className="px-5 py-4 text-[12.5px] text-muted-foreground">{t('Nothing yet. Interests, photo requests and membership updates appear here.')}</p>
                     ) : (
                         <NotificationList items={notifications.slice(0, 4)} onDismiss={dismiss} />
                     )}
                 </div>
 
                 <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
-                    <h3 className="text-sm font-semibold text-foreground">Need help?</h3>
-                    <p className="mt-1 text-[13px] text-muted-foreground">
-                        Our team helps with profile setup, photo requests and membership questions.
-                    </p>
-                    <Link href="/contact" className="mt-3 inline-block rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">
-                        Contact support
-                    </Link>
+                    <h3 className="text-sm font-semibold text-foreground">{t('Need help?')}</h3>
+                    <p className="mt-1 text-[13px] text-muted-foreground">{t('Our team helps with profile setup, photo requests and membership questions.')}</p>
+                    <Link href="/contact" className="mt-3 inline-block rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">{t('Contact support')}</Link>
                 </div>
             </div>
         </div>

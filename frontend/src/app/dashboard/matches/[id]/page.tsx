@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
@@ -15,7 +17,7 @@ import { usePending } from '@/lib/usePending';
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="rounded-xl border border-border bg-surface shadow-card">
         <div className="border-b border-border px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t(title)}</h3>
         </div>
         <div className="px-5 py-1.5">{children}</div>
     </section>
@@ -61,14 +63,12 @@ export default function MatchDetailPage() {
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
                     <UserIcon className="h-6 w-6 text-faint" aria-hidden />
                 </span>
-                <h2 className="mt-4 text-[15px] font-semibold text-foreground">Profile not found</h2>
-                <p className="mt-1 text-[13px] text-muted-foreground">This profile might be inactive, private, or no longer exists.</p>
+                <h2 className="mt-4 text-[15px] font-semibold text-foreground">{t('Profile not found')}</h2>
+                <p className="mt-1 text-[13px] text-muted-foreground">{t('This profile might be inactive, private, or no longer exists.')}</p>
                 <button
                     onClick={() => router.back()}
                     className="mt-5 rounded-lg border border-border-strong bg-surface px-4 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
-                >
-                    Go back
-                </button>
+                >{t('Go back')}</button>
             </div>
         );
     }
@@ -80,11 +80,10 @@ export default function MatchDetailPage() {
             <p className="text-[11.5px] text-faint">{label}</p>
             {isLocked(value) ? (
                 <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-warning-subtle px-2 py-0.5 text-[11px] font-semibold text-warning">
-                    <Lock className="h-3 w-3" aria-hidden /> Members only
-                </span>
+                    <Lock className="h-3 w-3" aria-hidden />{' '}{t('Members only')}</span>
             ) : (
                 <p className="mt-0.5 text-[13.5px] font-medium text-foreground">
-                    {value || <span className="font-normal text-faint">Not specified</span>}
+                    {(typeof value === 'string' ? t(value) : value) || <span className="font-normal text-faint">{t('Not specified')}</span>}
                 </p>
             )}
         </div>
@@ -100,8 +99,7 @@ export default function MatchDetailPage() {
                 onClick={() => router.back()}
                 className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-                <ArrowLeft className="h-4 w-4" aria-hidden /> Back to matches
-            </button>
+                <ArrowLeft className="h-4 w-4" aria-hidden />{' '}{t('Back to matches')}</button>
 
             {/* Identity card */}
             <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
@@ -127,17 +125,15 @@ export default function MatchDetailPage() {
                                         pending.run('photo', async () => {
                                             try {
                                                 await api.post(`/profiles/${profile.id}/photo-requests`);
-                                                showToast('Photo access requested!', 'success');
+                                                showToast(t('Photo access requested!'), 'success');
                                             } catch (e) {
-                                                showToast('Failed to request access', 'error');
+                                                showToast(t('Failed to request access'), 'error');
                                             }
                                         });
                                     }}
                                     disabled={pending.isPending('photo')}
                                     className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                                >
-                                    Request photo
-                                </button>
+                                >{t('Request photo')}</button>
                             </div>
                         )}
                     </div>
@@ -147,15 +143,14 @@ export default function MatchDetailPage() {
                             <h1 className="text-[19px] font-semibold tracking-tight text-foreground">{profile.fullName}</h1>
                             {profile.verified && (
                                 <span className="flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-[11.5px] font-semibold text-success">
-                                    <ShieldCheck className="h-3 w-3" aria-hidden /> Verified
-                                </span>
+                                    <ShieldCheck className="h-3 w-3" aria-hidden />{' '}{t('Verified')}</span>
                             )}
                         </div>
                         <p className="mt-1 text-[13px] text-muted-foreground">
                             {[
                                 profile.formattedHeight || (profile.height ? `${profile.height} cm` : null),
-                                profile.maritalStatus || 'Unmarried',
-                                profile.isManglik === 'YES' ? 'Manglik' : 'Non-Manglik',
+                                t(profile.maritalStatus || 'Unmarried'),
+                                t(profile.isManglik === 'YES' ? 'Manglik' : 'Non-Manglik'),
                                 profile.familyCity,
                             ].filter(Boolean).join(' · ')}
                         </p>
@@ -166,8 +161,7 @@ export default function MatchDetailPage() {
                                     href="/dashboard/payment/memberships"
                                     className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                                 >
-                                    <Lock className="h-4 w-4" aria-hidden /> Unlock contact details
-                                </Link>
+                                    <Lock className="h-4 w-4" aria-hidden />{' '}{t('Unlock contact details')}</Link>
                             ) : (
                                 <span className="flex items-center gap-2 rounded-lg bg-success-subtle px-3.5 py-2 text-[13.5px] font-semibold text-success tabular-nums">
                                     <Phone className="h-4 w-4" aria-hidden /> {profile.contactNumber}
@@ -190,13 +184,12 @@ export default function MatchDetailPage() {
                                             document.body.appendChild(link); link.click(); document.body.removeChild(link);
                                             window.URL.revokeObjectURL(url);
                                         } catch (e) {
-                                            showToast('Download failed', 'error');
+                                            showToast(t('Download failed'), 'error');
                                         }
                                     })}
                                     className="flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                                 >
-                                    <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden /> Download PDF
-                                </button>
+                                    <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden />{' '}{t('Download PDF')}</button>
                             )}
                         </div>
                     </div>
@@ -207,10 +200,8 @@ export default function MatchDetailPage() {
                     <div className="mt-4 flex items-start gap-3 rounded-[10px] border border-warning/40 bg-warning-subtle px-4 py-3">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                         <div>
-                            <p className="text-[13px] font-semibold text-foreground">Same gotra: {profile.gotra}</p>
-                            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                                Both families share the same gotra. Please verify with your family elders before proceeding.
-                            </p>
+                            <p className="text-[13px] font-semibold text-foreground">{t('Same gotra:')}{' '}{t(profile.gotra)}</p>
+                            <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('Both families share the same gotra. Please verify with your family elders before proceeding.')}</p>
                         </div>
                     </div>
                 )}
@@ -221,42 +212,42 @@ export default function MatchDetailPage() {
             {/* Details */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div className="space-y-4">
-                    <SectionCard title="Personal details">
+                    <SectionCard title={t('Personal details')}>
                         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                            <KV label="Date of birth" value={profile.dob} />
-                            <KV label="Gotra" value={profile.gotra} />
-                            <KV label="Birth place" value={profile.birthPlace} />
-                            <KV label="Birth time" value={profile.birthTime} />
-                            <KV label="Complexion" value={profile.complexion} />
+                            <KV label={t('Date of birth')} value={profile.dob} />
+                            <KV label={t('Gotra')} value={profile.gotra} />
+                            <KV label={t('Birth place')} value={profile.birthPlace} />
+                            <KV label={t('Birth time')} value={profile.birthTime} />
+                            <KV label={t('Complexion')} value={profile.complexion} />
                         </div>
                     </SectionCard>
 
-                    <SectionCard title="Physical attributes">
+                    <SectionCard title={t('Physical attributes')}>
                         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                            <KV label="Wears spectacles" value={profile.wearsSpectacles ? 'Yes' : 'No'} />
-                            <KV label="Manglik status" value={profile.isManglik} />
+                            <KV label={t('Wears spectacles')} value={profile.wearsSpectacles ? 'Yes' : 'No'} />
+                            <KV label={t('Manglik status')} value={profile.isManglik} />
                         </div>
                     </SectionCard>
                 </div>
 
                 <div className="space-y-4">
-                    <SectionCard title="Education & career">
+                    <SectionCard title={t('Education & career')}>
                         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                            <KV label="Education" value={profile.education} />
-                            <KV label="Occupation" value={profile.occupation} />
-                            <KV label="Monthly income" value={profile.monthlyIncome ? `₹${profile.monthlyIncome.toLocaleString()}` : null} wide />
+                            <KV label={t('Education')} value={profile.education} />
+                            <KV label={t('Occupation')} value={profile.occupation} />
+                            <KV label={t('Monthly income')} value={profile.monthlyIncome ? `₹${profile.monthlyIncome.toLocaleString()}` : null} wide />
                         </div>
                     </SectionCard>
 
-                    <SectionCard title="Family details">
+                    <SectionCard title={t('Family details')}>
                         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                            <KV label="Father's name" value={profile.fatherName} />
-                            <KV label="Father's occupation" value={profile.fatherOccupation} />
-                            <KV label="Mother's name" value={profile.motherName} />
-                            <KV label="Mother's occupation" value={profile.motherOccupation} />
-                            <KV label="Brothers (married / unmarried)" value={`${profile.brothersMarried || 0} / ${profile.brothersUnmarried || 0}`} />
-                            <KV label="Sisters (married / unmarried)" value={`${profile.sistersMarried || 0} / ${profile.sistersUnmarried || 0}`} />
-                            <KV label="Family address" value={address} wide />
+                            <KV label={t('Father\'s name')} value={profile.fatherName} />
+                            <KV label={t('Father\'s occupation')} value={profile.fatherOccupation} />
+                            <KV label={t('Mother\'s name')} value={profile.motherName} />
+                            <KV label={t('Mother\'s occupation')} value={profile.motherOccupation} />
+                            <KV label={t('Brothers (married / unmarried)')} value={`${profile.brothersMarried || 0} / ${profile.brothersUnmarried || 0}`} />
+                            <KV label={t('Sisters (married / unmarried)')} value={`${profile.sistersMarried || 0} / ${profile.sistersUnmarried || 0}`} />
+                            <KV label={t('Family address')} value={address} wide />
                         </div>
                     </SectionCard>
                 </div>

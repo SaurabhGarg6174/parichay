@@ -1,5 +1,7 @@
 'use client';
 
+import { locale, t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { toUploadableImage } from '@/lib/image';
@@ -18,7 +20,7 @@ const labelCls = 'block text-[12.5px] font-semibold text-foreground mb-1.5';
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <section className="rounded-xl border border-border bg-surface shadow-card">
         <div className="border-b border-border px-5 py-3.5">
-            <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t(title)}</h3>
         </div>
         <div className="px-5 py-4">{children}</div>
     </section>
@@ -28,7 +30,7 @@ const KV = ({ label, value, wide = false }: { label: string; value: any; wide?: 
     <div className={`border-b border-border py-2.5 last:border-b-0 ${wide ? 'sm:col-span-2' : ''}`}>
         <p className="text-[11.5px] text-faint">{label}</p>
         <p className="mt-0.5 text-[13.5px] font-medium text-foreground">
-            {value || <span className="font-normal text-faint">Not specified</span>}
+            {(typeof value === 'string' ? t(value) : value) || <span className="font-normal text-faint">{t('Not specified')}</span>}
         </p>
     </div>
 );
@@ -221,12 +223,12 @@ export default function ProfilePage() {
 
     const saveProfile = async () => {
         if (!formData.dob) {
-            setPopup({ show: true, message: 'Date of birth is required', type: 'error' });
+            setPopup({ show: true, message: t('Date of birth is required'), type: 'error' });
             return;
         }
         const [year, month, day] = formData.dob.split('-').map(Number);
         if (new Date(year + 18, month - 1, day) > new Date()) {
-            setPopup({ show: true, message: 'You must be at least 18 years old to create a profile', type: 'error' });
+            setPopup({ show: true, message: t('You must be at least 18 years old to create a profile'), type: 'error' });
             return;
         }
         try {
@@ -247,7 +249,7 @@ export default function ProfilePage() {
                 await api.post('/profiles', payload);
             }
             await loadProfile();
-            setPopup({ show: true, message: 'Profile saved successfully!', type: 'success' });
+            setPopup({ show: true, message: t('Profile saved successfully!'), type: 'success' });
         } catch (err: any) {
             const message = err.response?.data?.details || err.response?.data?.message || 'Failed to save profile';
             const errorMessage = typeof message === 'object' ? JSON.stringify(message) : message;
@@ -263,11 +265,11 @@ export default function ProfilePage() {
     const handleRespondToRequest = async (requestId: number, status: string) => {
         try {
             await api.patch(`/profiles/photo-requests/${requestId}`, { status });
-            showToast(`Request ${status.toLowerCase()} successfully`, 'success');
+            showToast(t(status === 'APPROVED' ? 'Request approved' : 'Request declined'), 'success');
             const reqRes = await api.get('/profiles/photo-requests');
             setIncomingRequests(reqRes.data.data || []);
         } catch (e) {
-            showToast('Failed to respond to request', 'error');
+            showToast(t('Failed to respond to request'), 'error');
         }
     };
 
@@ -283,13 +285,13 @@ export default function ProfilePage() {
 
     const uploadPhoto = async (file: File) => {
         try {
-            setPopup({ show: true, message: 'Uploading image...', type: 'success' });
+            setPopup({ show: true, message: t('Uploading image...'), type: 'success' });
             const formDataFile = new FormData();
             formDataFile.append('file', await toUploadableImage(file));
             const res = await api.post('/files', formDataFile);
             if (res.data?.data) {
                 setFormData(prev => ({ ...prev, photoUrl: res.data.data }));
-                setPopup({ show: true, message: 'Image uploaded successfully!', type: 'success' });
+                setPopup({ show: true, message: t('Image uploaded successfully!'), type: 'success' });
             }
         } catch (err: any) {
             const errorMessage = err.response?.data?.message || err.message || 'Failed to upload image';
@@ -315,9 +317,9 @@ export default function ProfilePage() {
             {/* Page head */}
             <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-xs text-faint">Profile Management / <span className="font-medium text-muted-foreground">My Bio-Data</span></p>
-                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">My Profile</h1>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">Manage your bio-data, photos and privacy settings.</p>
+                    <p className="text-xs text-faint">{t('Profile Management /')}{' '}<span className="font-medium text-muted-foreground">{t('My Bio-Data')}</span></p>
+                    <h1 className="mt-1 text-[21px] font-semibold tracking-tight text-foreground">{t('My Profile')}</h1>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Manage your bio-data, photos and privacy settings.')}</p>
                 </div>
                 {!isEditing && profile && (
                     <div className="flex shrink-0 gap-2">
@@ -332,19 +334,17 @@ export default function ProfilePage() {
                                     document.body.appendChild(link); link.click(); document.body.removeChild(link);
                                     window.URL.revokeObjectURL(url);
                                 } catch (e) {
-                                    showToast('Could not download PDF', 'error');
+                                    showToast(t('Could not download PDF'), 'error');
                                 }
                             })}
                             className="flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                         >
-                            <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden /> Download PDF
-                        </button>
+                            <FileDown className="h-4 w-4 text-muted-foreground" aria-hidden />{' '}{t('Download PDF')}</button>
                         <button
                             onClick={() => setIsEditing(true)}
                             className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
                         >
-                            <Pencil className="h-4 w-4" aria-hidden /> Edit details
-                        </button>
+                            <Pencil className="h-4 w-4" aria-hidden />{' '}{t('Edit details')}</button>
                     </div>
                 )}
             </header>
@@ -358,20 +358,18 @@ export default function ProfilePage() {
                     {isEditing ? (
                         <form onSubmit={handleProfileSubmit} className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <p className="text-[13px] text-muted-foreground">{profile ? 'Update your details below.' : 'Fill in your details to create your bio-data.'}</p>
+                                <p className="text-[13px] text-muted-foreground">{profile ? t('Update your details below.') : t('Fill in your details to create your bio-data.')}</p>
                                 {profile && (
-                                    <button type="button" onClick={() => setIsEditing(false)} className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
-                                        Cancel
-                                    </button>
+                                    <button type="button" onClick={() => setIsEditing(false)} className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground">{t('Cancel')}</button>
                                 )}
                             </div>
 
                             {/* Photo */}
-                            <SectionCard title="Profile photo">
+                            <SectionCard title={t('Profile photo')}>
                                 <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                                     <div className="group/photo relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-dashed border-border-strong bg-surface-muted">
                                         {formData.photoUrl ? (
-                                            <img src={`${IMAGE_BASE_URL}${formData.photoUrl}`} alt="Profile" className="h-full w-full object-cover" />
+                                            <img src={`${IMAGE_BASE_URL}${formData.photoUrl}`} alt={t('Profile')} className="h-full w-full object-cover" />
                                         ) : (
                                             <div className="flex h-full w-full items-center justify-center">
                                                 <UserIcon className="h-8 w-8 text-faint" aria-hidden />
@@ -383,7 +381,7 @@ export default function ProfilePage() {
                                         </label>
                                     </div>
                                     <div className="flex-1 space-y-3">
-                                        <p className="text-[12.5px] text-muted-foreground">Any photo, including iPhone HEIC. A clear, recent photo works best.</p>
+                                        <p className="text-[12.5px] text-muted-foreground">{t('Any photo, including iPhone HEIC. A clear, recent photo works best.')}</p>
                                         <label htmlFor="isPhotoHidden" className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-surface-muted px-3.5 py-2.5">
                                             <input
                                                 type="checkbox"
@@ -393,46 +391,46 @@ export default function ProfilePage() {
                                                 onChange={handleChange}
                                                 className="h-4 w-4 rounded accent-[var(--primary)]"
                                             />
-                                            <span className="text-[13px] font-medium text-foreground">Keep photo private — others must request access</span>
+                                            <span className="text-[13px] font-medium text-foreground">{t('Keep photo private — others must request access')}</span>
                                         </label>
                                     </div>
                                 </div>
                             </SectionCard>
 
                             {/* Personal */}
-                            <SectionCard title="Personal details">
+                            <SectionCard title={t('Personal details')}>
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className={labelCls}>Full name <span className="text-danger">*</span></label>
+                                        <label className={labelCls}>{t('Full name')}{' '}<span className="text-danger">*</span></label>
                                         <input required minLength={3} maxLength={100} name="fullName" value={formData.fullName} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Gender</label>
+                                        <label className={labelCls}>{t('Gender')}</label>
                                         <select name="gender" value={formData.gender} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select gender</option>
-                                            {(lookups['GENDER'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select gender')}</option>
+                                            {(lookups['GENDER'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Marital status</label>
+                                        <label className={labelCls}>{t('Marital status')}</label>
                                         <select name="maritalStatus" value={formData.maritalStatus} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select status</option>
-                                            {(lookups['MARITAL_STATUS'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select status')}</option>
+                                            {(lookups['MARITAL_STATUS'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Contact number</label>
-                                        <input type="tel" required pattern="[0-9]{10}" maxLength={10} name="contactNumber" value={formData.contactNumber} onChange={handleChange} className={inputCls} placeholder="10-digit mobile number" />
+                                        <label className={labelCls}>{t('Contact number')}</label>
+                                        <input type="tel" required pattern="[0-9]{10}" maxLength={10} name="contactNumber" value={formData.contactNumber} onChange={handleChange} className={inputCls} placeholder={t('10-digit mobile number')} />
                                     </div>
                                     <div className="relative">
-                                        <label className={labelCls}>Date of birth <span className="text-danger">*</span></label>
+                                        <label className={labelCls}>{t('Date of birth')}{' '}<span className="text-danger">*</span></label>
                                         <button
                                             type="button"
                                             onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                                             className={`${inputCls} flex items-center justify-between text-left`}
                                         >
                                             <span className={formData.dob ? 'text-foreground' : 'text-faint'}>
-                                                {formData.dob ? new Date(formData.dob).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Select date'}
+                                                {formData.dob ? new Date(formData.dob).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : t('Select date')}
                                             </span>
                                             <Calendar className="h-4 w-4 text-faint" aria-hidden />
                                         </button>
@@ -446,7 +444,7 @@ export default function ProfilePage() {
                                                             onClick={() => setCalendarView(calendarView === 'months' ? 'days' : 'months')}
                                                             className="rounded-lg px-2 py-1 text-[13px] font-semibold text-foreground hover:bg-surface-muted"
                                                         >
-                                                            {monthLabels[viewDate.getMonth()]}
+                                                            {t(monthLabels[viewDate.getMonth()])}
                                                         </button>
                                                         <button
                                                             type="button"
@@ -457,8 +455,8 @@ export default function ProfilePage() {
                                                         </button>
                                                     </div>
                                                     <div className="flex items-center gap-1">
-                                                        <button type="button" onClick={() => setViewDate(new Date(viewDate.setMonth(viewDate.getMonth() - 1)))} className="rounded-lg p-1 text-muted-foreground hover:bg-surface-muted" aria-label="Previous month"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-                                                        <button type="button" onClick={() => setViewDate(new Date(viewDate.setMonth(viewDate.getMonth() + 1)))} className="rounded-lg p-1 text-muted-foreground hover:bg-surface-muted" aria-label="Next month"><ChevronRight className="h-4 w-4" aria-hidden /></button>
+                                                        <button type="button" onClick={() => setViewDate(new Date(viewDate.setMonth(viewDate.getMonth() - 1)))} className="rounded-lg p-1 text-muted-foreground hover:bg-surface-muted" aria-label={t('Previous month')}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+                                                        <button type="button" onClick={() => setViewDate(new Date(viewDate.setMonth(viewDate.getMonth() + 1)))} className="rounded-lg p-1 text-muted-foreground hover:bg-surface-muted" aria-label={t('Next month')}><ChevronRight className="h-4 w-4" aria-hidden /></button>
                                                     </div>
                                                 </div>
 
@@ -466,7 +464,7 @@ export default function ProfilePage() {
                                                     <>
                                                         <div className="mb-1 grid grid-cols-7 gap-1">
                                                             {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
-                                                                <div key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-faint">{d}</div>
+                                                                <div key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-faint">{t(d)}</div>
                                                             ))}
                                                         </div>
                                                         <div className="grid grid-cols-7 gap-1">
@@ -509,7 +507,7 @@ export default function ProfilePage() {
                                                                 onClick={() => { setViewDate(new Date(viewDate.setMonth(i))); setCalendarView('days'); }}
                                                                 className={`rounded-lg py-2 text-[13px] font-medium transition-colors ${viewDate.getMonth() === i ? 'bg-primary text-white' : 'text-foreground hover:bg-surface-muted'}`}
                                                             >
-                                                                {m}
+                                                                {t(m)}
                                                             </button>
                                                         ))}
                                                     </div>
@@ -519,52 +517,52 @@ export default function ProfilePage() {
                                         <input type="hidden" name="dob" value={formData.dob} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Birth time</label>
+                                        <label className={labelCls}>{t('Birth time')}</label>
                                         <input type="time" name="birthTime" value={formData.birthTime} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Birth place</label>
+                                        <label className={labelCls}>{t('Birth place')}</label>
                                         <input name="birthPlace" value={formData.birthPlace} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Gotra <span className="text-danger">*</span></label>
+                                        <label className={labelCls}>{t('Gotra')}{' '}<span className="text-danger">*</span></label>
                                         <select required name="gotra" value={formData.gotra} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select gotra</option>
-                                            {(lookups['GOTRA'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select gotra')}</option>
+                                            {(lookups['GOTRA'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Address line</label>
+                                        <label className={labelCls}>{t('Address line')}</label>
                                         <input name="familyAddress" value={formData.familyAddress} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>City</label>
+                                        <label className={labelCls}>{t('City')}</label>
                                         <input name="familyCity" value={formData.familyCity} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>State</label>
+                                        <label className={labelCls}>{t('State')}</label>
                                         <input name="familyState" value={formData.familyState} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Country</label>
+                                        <label className={labelCls}>{t('Country')}</label>
                                         <input name="familyCountry" value={formData.familyCountry} onChange={handleChange} className={inputCls} />
                                     </div>
                                 </div>
                             </SectionCard>
 
                             {/* Physical */}
-                            <SectionCard title="Physical attributes">
+                            <SectionCard title={t('Physical attributes')}>
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className={labelCls}>Complexion</label>
+                                        <label className={labelCls}>{t('Complexion')}</label>
                                         <input name="complexion" value={formData.complexion} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Height</label>
+                                        <label className={labelCls}>{t('Height')}</label>
                                         <div className="flex gap-2">
                                             {heightUnit === 'ft' ? (
                                                 <select name="height" value={formData.height} onChange={handleChange} className={inputCls}>
-                                                    <option value="">Select height</option>
+                                                    <option value="">{t('Select height')}</option>
                                                     {Array.from({ length: 37 }, (_, i) => {
                                                         const ft = Math.floor(i / 12) + 4;
                                                         const inch = i % 12;
@@ -574,98 +572,98 @@ export default function ProfilePage() {
                                                 </select>
                                             ) : (
                                                 <select name="height" value={formData.height} onChange={handleChange} className={inputCls}>
-                                                    <option value="">Select height</option>
+                                                    <option value="">{t('Select height')}</option>
                                                     {Array.from({ length: 101 }, (_, i) => i + 120).map(cm => (
-                                                        <option key={cm} value={cm}>{cm} cm</option>
+                                                        <option key={cm} value={cm}>{cm}{' '}{t('cm')}</option>
                                                     ))}
                                                 </select>
                                             )}
                                             <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface-muted p-0.5">
-                                                <button type="button" onClick={() => { setHeightUnit('ft'); setFormData(p => ({ ...p, height: '' })) }} className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${heightUnit === 'ft' ? 'bg-surface text-foreground shadow-card' : 'text-faint hover:text-foreground'}`}>ft/in</button>
-                                                <button type="button" onClick={() => { setHeightUnit('cm'); setFormData(p => ({ ...p, height: '' })) }} className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${heightUnit === 'cm' ? 'bg-surface text-foreground shadow-card' : 'text-faint hover:text-foreground'}`}>cm</button>
+                                                <button type="button" onClick={() => { setHeightUnit('ft'); setFormData(p => ({ ...p, height: '' })) }} className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${heightUnit === 'ft' ? 'bg-surface text-foreground shadow-card' : 'text-faint hover:text-foreground'}`}>{t('ft/in')}</button>
+                                                <button type="button" onClick={() => { setHeightUnit('cm'); setFormData(p => ({ ...p, height: '' })) }} className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${heightUnit === 'cm' ? 'bg-surface text-foreground shadow-card' : 'text-faint hover:text-foreground'}`}>{t('cm')}</button>
                                             </div>
                                         </div>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Weight</label>
+                                        <label className={labelCls}>{t('Weight')}</label>
                                         <select name="weight" value={formData.weight} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select weight</option>
+                                            <option value="">{t('Select weight')}</option>
                                             {Array.from({ length: 111 }, (_, i) => i + 40).map(w => (
-                                                <option key={w} value={w}>{w} kg</option>
+                                                <option key={w} value={w}>{w}{' '}{t('kg')}</option>
                                             ))}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Manglik status</label>
+                                        <label className={labelCls}>{t('Manglik status')}</label>
                                         <select name="isManglik" value={formData.isManglik} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select status</option>
-                                            {(lookups['MANGLIK_STATUS'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select status')}</option>
+                                            {(lookups['MANGLIK_STATUS'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <label className="flex cursor-pointer items-center gap-2.5 pt-1">
                                         <input type="checkbox" name="wearsSpectacles" checked={formData.wearsSpectacles} onChange={handleChange} className="h-4 w-4 rounded accent-[var(--primary)]" />
-                                        <span className="text-[13px] font-medium text-foreground">Wears spectacles</span>
+                                        <span className="text-[13px] font-medium text-foreground">{t('Wears spectacles')}</span>
                                     </label>
                                 </div>
                             </SectionCard>
 
                             {/* Education & career */}
-                            <SectionCard title="Education & career">
+                            <SectionCard title={t('Education & career')}>
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className={labelCls}>Education</label>
+                                        <label className={labelCls}>{t('Education')}</label>
                                         <select name="education" value={formData.education} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select education</option>
-                                            {(lookups['EDUCATION'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select education')}</option>
+                                            {(lookups['EDUCATION'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Occupation</label>
+                                        <label className={labelCls}>{t('Occupation')}</label>
                                         <select name="occupation" value={formData.occupation} onChange={handleChange} className={inputCls}>
-                                            <option value="">Select occupation</option>
-                                            {(lookups['OCCUPATION'] || []).map(l => <option key={l.id} value={l.label}>{l.label}</option>)}
+                                            <option value="">{t('Select occupation')}</option>
+                                            {(lookups['OCCUPATION'] || []).map(l => <option key={l.id} value={l.label}>{t(l.label)}</option>)}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Monthly income (₹)</label>
+                                        <label className={labelCls}>{t('Monthly income (₹)')}</label>
                                         <input type="number" name="monthlyIncome" value={formData.monthlyIncome} onChange={handleChange} className={inputCls} />
                                     </div>
                                 </div>
                             </SectionCard>
 
                             {/* Family */}
-                            <SectionCard title="Family details">
+                            <SectionCard title={t('Family details')}>
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
-                                        <label className={labelCls}>Father's name</label>
+                                        <label className={labelCls}>{t('Father\'s name')}</label>
                                         <input name="fatherName" value={formData.fatherName} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Father's occupation</label>
+                                        <label className={labelCls}>{t('Father\'s occupation')}</label>
                                         <input name="fatherOccupation" value={formData.fatherOccupation} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Mother's name</label>
+                                        <label className={labelCls}>{t('Mother\'s name')}</label>
                                         <input name="motherName" value={formData.motherName} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Mother's occupation</label>
+                                        <label className={labelCls}>{t('Mother\'s occupation')}</label>
                                         <input name="motherOccupation" value={formData.motherOccupation} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Brothers married</label>
+                                        <label className={labelCls}>{t('Brothers married')}</label>
                                         <input type="number" min="0" name="brothersMarried" value={formData.brothersMarried} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Brothers unmarried</label>
+                                        <label className={labelCls}>{t('Brothers unmarried')}</label>
                                         <input type="number" min="0" name="brothersUnmarried" value={formData.brothersUnmarried} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Sisters married</label>
+                                        <label className={labelCls}>{t('Sisters married')}</label>
                                         <input type="number" min="0" name="sistersMarried" value={formData.sistersMarried} onChange={handleChange} className={inputCls} />
                                     </div>
                                     <div>
-                                        <label className={labelCls}>Sisters unmarried</label>
+                                        <label className={labelCls}>{t('Sisters unmarried')}</label>
                                         <input type="number" min="0" name="sistersUnmarried" value={formData.sistersUnmarried} onChange={handleChange} className={inputCls} />
                                     </div>
                                 </div>
@@ -673,12 +671,10 @@ export default function ProfilePage() {
 
                             <div className="flex justify-end gap-2 pt-1">
                                 {profile && (
-                                    <button type="button" onClick={() => setIsEditing(false)} className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">
-                                        Cancel
-                                    </button>
+                                    <button type="button" onClick={() => setIsEditing(false)} className="rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover">{t('Cancel')}</button>
                                 )}
                                 <button type="submit" disabled={pending.isPending('save') || pending.isPending('upload')} className="rounded-lg bg-primary px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                                    {pending.isPending('upload') ? 'Uploading photo…' : pending.isPending('save') ? 'Saving…' : profile ? 'Save changes' : 'Create profile'}
+                                    {pending.isPending('upload') ? t('Uploading photo…') : pending.isPending('save') ? t('Saving…') : profile ? t('Save changes') : t('Create profile')}
                                 </button>
                             </div>
                         </form>
@@ -700,59 +696,58 @@ export default function ProfilePage() {
                                         <div className="flex flex-wrap items-center gap-2">
                                             <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{profile?.fullName}</h2>
                                             <span className="flex items-center gap-1 rounded-full bg-success-subtle px-2.5 py-0.5 text-[11.5px] font-semibold text-success">
-                                                <CheckCircle className="h-3 w-3" aria-hidden /> Verified
-                                            </span>
+                                                <CheckCircle className="h-3 w-3" aria-hidden />{' '}{t('Verified')}</span>
                                             {membershipActive && (
-                                                <span className="rounded-full bg-premium-subtle px-2.5 py-0.5 text-[11.5px] font-semibold text-premium">★ Premium</span>
+                                                <span className="rounded-full bg-premium-subtle px-2.5 py-0.5 text-[11.5px] font-semibold text-premium">{t('★ Premium')}</span>
                                             )}
                                         </div>
                                         <p className="mt-1 text-[13px] text-muted-foreground">
-                                            {[profile?.occupation, profile?.familyCity].filter(Boolean).join(' · ') || 'Complete your bio-data to improve visibility'}
+                                            {[profile?.occupation, profile?.familyCity].filter(Boolean).join(' · ') || t('Complete your bio-data to improve visibility')}
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            <SectionCard title="Personal information">
+                            <SectionCard title={t('Personal information')}>
                                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                                    <KV label="Full name" value={profile?.fullName} />
-                                    <KV label="Gender" value={profile?.gender} />
-                                    <KV label="Marital status" value={profile?.maritalStatus} />
-                                    <KV label="Contact number" value={profile?.contactNumber} />
-                                    <KV label="Date of birth" value={profile?.dob} />
-                                    <KV label="Birth time" value={profile?.birthTime} />
-                                    <KV label="Birth place" value={profile?.birthPlace} />
-                                    <KV label="Gotra" value={profile?.gotra} />
-                                    <KV label="Address" value={address} wide />
+                                    <KV label={t('Full name')} value={profile?.fullName} />
+                                    <KV label={t('Gender')} value={profile?.gender} />
+                                    <KV label={t('Marital status')} value={profile?.maritalStatus} />
+                                    <KV label={t('Contact number')} value={profile?.contactNumber} />
+                                    <KV label={t('Date of birth')} value={profile?.dob} />
+                                    <KV label={t('Birth time')} value={profile?.birthTime} />
+                                    <KV label={t('Birth place')} value={profile?.birthPlace} />
+                                    <KV label={t('Gotra')} value={profile?.gotra} />
+                                    <KV label={t('Address')} value={address} wide />
                                 </div>
                             </SectionCard>
 
-                            <SectionCard title="Physical attributes">
+                            <SectionCard title={t('Physical attributes')}>
                                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                                    <KV label="Complexion" value={profile?.complexion} />
-                                    <KV label="Height" value={profile?.formattedHeight || (profile?.height ? `${profile.height} cm` : null)} />
-                                    <KV label="Weight" value={profile?.formattedWeight || (profile?.weight ? `${profile.weight} kg` : null)} />
-                                    <KV label="Manglik status" value={<span className="capitalize">{profile?.isManglik || 'No'}</span>} />
-                                    <KV label="Wears spectacles" value={profile?.wearsSpectacles ? 'Yes' : 'No'} />
+                                    <KV label={t('Complexion')} value={profile?.complexion} />
+                                    <KV label={t('Height')} value={profile?.formattedHeight || (profile?.height ? `${profile.height} cm` : null)} />
+                                    <KV label={t('Weight')} value={profile?.formattedWeight || (profile?.weight ? `${profile.weight} kg` : null)} />
+                                    <KV label={t('Manglik status')} value={<span className="capitalize">{t(profile?.isManglik || 'No')}</span>} />
+                                    <KV label={t('Wears spectacles')} value={profile?.wearsSpectacles ? 'Yes' : 'No'} />
                                 </div>
                             </SectionCard>
 
-                            <SectionCard title="Education & career">
+                            <SectionCard title={t('Education & career')}>
                                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                                    <KV label="Education" value={profile?.education} />
-                                    <KV label="Occupation" value={profile?.occupation} />
-                                    <KV label="Monthly income" value={profile?.monthlyIncome ? `₹${profile.monthlyIncome}` : ''} />
+                                    <KV label={t('Education')} value={profile?.education} />
+                                    <KV label={t('Occupation')} value={profile?.occupation} />
+                                    <KV label={t('Monthly income')} value={profile?.monthlyIncome ? `₹${profile.monthlyIncome}` : ''} />
                                 </div>
                             </SectionCard>
 
-                            <SectionCard title="Family details">
+                            <SectionCard title={t('Family details')}>
                                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                                    <KV label="Father's name" value={profile?.fatherName} />
-                                    <KV label="Father's occupation" value={profile?.fatherOccupation} />
-                                    <KV label="Mother's name" value={profile?.motherName} />
-                                    <KV label="Mother's occupation" value={profile?.motherOccupation} />
-                                    <KV label="Brothers (married / unmarried)" value={`${profile?.brothersMarried || 0} / ${profile?.brothersUnmarried || 0}`} />
-                                    <KV label="Sisters (married / unmarried)" value={`${profile?.sistersMarried || 0} / ${profile?.sistersUnmarried || 0}`} />
+                                    <KV label={t('Father\'s name')} value={profile?.fatherName} />
+                                    <KV label={t('Father\'s occupation')} value={profile?.fatherOccupation} />
+                                    <KV label={t('Mother\'s name')} value={profile?.motherName} />
+                                    <KV label={t('Mother\'s occupation')} value={profile?.motherOccupation} />
+                                    <KV label={t('Brothers (married / unmarried)')} value={`${profile?.brothersMarried || 0} / ${profile?.brothersUnmarried || 0}`} />
+                                    <KV label={t('Sisters (married / unmarried)')} value={`${profile?.sistersMarried || 0} / ${profile?.sistersUnmarried || 0}`} />
                                 </div>
                             </SectionCard>
                         </>
@@ -763,45 +758,39 @@ export default function ProfilePage() {
                 <div className="space-y-4">
                     <div className="rounded-xl border border-border bg-surface shadow-card">
                         <div className="border-b border-border px-5 py-3.5">
-                            <h3 className="text-sm font-semibold text-foreground">Account status</h3>
+                            <h3 className="text-sm font-semibold text-foreground">{t('Account status')}</h3>
                         </div>
                         <div className="space-y-4 px-5 py-4">
                             {profile ? (
                                 <>
                                     <div className="flex items-center justify-between text-[13px]">
-                                        <span className="text-muted-foreground">Membership</span>
+                                        <span className="text-muted-foreground">{t('Membership')}</span>
                                         <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${membershipActive ? 'bg-success-subtle text-success' : 'bg-surface-muted text-muted-foreground'}`}>
                                             {membershipActive ? <CheckCircle className="h-3 w-3" aria-hidden /> : <Clock className="h-3 w-3" aria-hidden />}
-                                            {profile.membershipStatus?.name || 'Not active'}
+                                            {t(profile.membershipStatus?.name || 'Not active')}
                                         </span>
                                     </div>
                                     <button
                                         onClick={() => setQrModal(true)}
                                         className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover"
                                     >
-                                        <QrCode className="h-4 w-4 text-muted-foreground" aria-hidden /> Share QR code
-                                    </button>
+                                        <QrCode className="h-4 w-4 text-muted-foreground" aria-hidden />{' '}{t('Share QR code')}</button>
                                 </>
                             ) : (
-                                <p className="rounded-lg bg-info-subtle px-3.5 py-3 text-[13px] text-info">
-                                    Submit your bio-data to activate your profile.
-                                </p>
+                                <p className="rounded-lg bg-info-subtle px-3.5 py-3 text-[13px] text-info">{t('Submit your bio-data to activate your profile.')}</p>
                             )}
 
                             <div className="border-t border-border pt-4">
                                 {membershipActive ? (
                                     <p className="text-[13px] text-muted-foreground">
-                                        <span className="font-semibold text-foreground">Premium membership active.</span> All member features are unlocked.
-                                    </p>
+                                        <span className="font-semibold text-foreground">{t('Premium membership active.')}</span>{' '}{t('All member features are unlocked.')}</p>
                                 ) : (
                                     <div className="space-y-3">
-                                        <p className="text-[13px] text-muted-foreground">Unlock contact details and get priority assistance with a membership.</p>
+                                        <p className="text-[13px] text-muted-foreground">{t('Unlock contact details and get priority assistance with a membership.')}</p>
                                         <Link
                                             href="/dashboard/payment/memberships"
                                             className="flex w-full items-center justify-center rounded-lg bg-primary px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                                        >
-                                            View plans
-                                        </Link>
+                                        >{t('View plans')}</Link>
                                     </div>
                                 )}
                             </div>
@@ -812,7 +801,7 @@ export default function ProfilePage() {
 
                     <div className="rounded-xl border border-border bg-surface shadow-card">
                         <div className="border-b border-border px-5 py-3.5">
-                            <h3 className="text-sm font-semibold text-foreground">Photo requests</h3>
+                            <h3 className="text-sm font-semibold text-foreground">{t('Photo requests')}</h3>
                         </div>
                         <div className="px-5 py-4">
                             {incomingRequests.length > 0 ? (
@@ -828,12 +817,12 @@ export default function ProfilePage() {
                                             <div className="mt-2.5 flex gap-2">
                                                 {req.status === 'PENDING' ? (
                                                     <>
-                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'APPROVED'))} className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover">Approve</button>
-                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'REJECTED'))} className="flex-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle">Decline</button>
+                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'APPROVED'))} className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover">{t('Approve')}</button>
+                                                        <button disabled={pending.isPending(`request-${req.id}`)} onClick={() => pending.run(`request-${req.id}`, () => handleRespondToRequest(req.id, 'REJECTED'))} className="flex-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle">{t('Decline')}</button>
                                                     </>
                                                 ) : (
                                                     <span className={`w-full rounded-full px-2.5 py-1 text-center text-[11.5px] font-semibold ${req.status === 'APPROVED' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`}>
-                                                        {req.status === 'APPROVED' ? 'Approved' : 'Declined'}
+                                                        {req.status === 'APPROVED' ? t('Approved') : t('Declined')}
                                                     </span>
                                                 )}
                                             </div>
@@ -841,7 +830,7 @@ export default function ProfilePage() {
                                     ))}
                                 </div>
                             ) : (
-                                <p className="py-4 text-center text-[12.5px] text-faint">No pending requests</p>
+                                <p className="py-4 text-center text-[12.5px] text-faint">{t('No pending requests')}</p>
                             )}
                         </div>
                     </div>
@@ -849,23 +838,20 @@ export default function ProfilePage() {
             </div>
 
             {/* QR modal */}
-            <Modal isOpen={qrModal} onClose={() => setQrModal(false)} title="Your profile QR code">
+            <Modal isOpen={qrModal} onClose={() => setQrModal(false)} title={t('Your profile QR code')}>
                 <div className="flex flex-col items-center space-y-5 p-6 text-center">
                     <div className="rounded-xl border border-border bg-white p-4">
                         {qrCodeUrl ? (
-                            <img src={qrCodeUrl} alt="Profile QR code" className="h-56 w-56" />
+                            <img src={qrCodeUrl} alt={t('Profile QR code')} className="h-56 w-56" />
                         ) : (
                             <div className="flex h-56 w-56 items-center justify-center">
                                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
                             </div>
                         )}
                     </div>
-                    <p className="max-w-[280px] text-[13px] text-muted-foreground">
-                        Share this code to let someone open your verified bio-data directly.
-                    </p>
+                    <p className="max-w-[280px] text-[13px] text-muted-foreground">{t('Share this code to let someone open your verified bio-data directly.')}</p>
                     <button onClick={() => window.print()} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                        <Share2 className="h-4 w-4" aria-hidden /> Print
-                    </button>
+                        <Share2 className="h-4 w-4" aria-hidden />{' '}{t('Print')}</button>
                 </div>
             </Modal>
 
@@ -881,15 +867,13 @@ export default function ProfilePage() {
                             )}
                         </div>
                         <h3 className="mt-4 text-[15px] font-semibold text-foreground">
-                            {popup.type === 'success' ? 'Done' : 'Something went wrong'}
+                            {popup.type === 'success' ? t('Done') : t('Something went wrong')}
                         </h3>
-                        <p className="mt-1.5 text-[13px] text-muted-foreground">{popup.message}</p>
+                        <p className="mt-1.5 text-[13px] text-muted-foreground">{t(popup.message)}</p>
                         <button
                             onClick={closePopup}
                             className="mt-5 w-full rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                        >
-                            OK
-                        </button>
+                        >{t('OK')}</button>
                     </div>
                 </div>
             )}

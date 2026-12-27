@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Ban, Flag } from 'lucide-react';
@@ -34,7 +36,7 @@ export default function ReportBlock({ profileId, name }: { profileId: number; na
     const incomplete = !reason || (reason === 'OTHER' && !details.trim());
 
     const leave = (message: string) => {
-        showToast(message, 'success');
+        showToast(t(message), 'success');
         setDialog(null);
         router.replace('/dashboard/matches');
     };
@@ -46,12 +48,12 @@ export default function ReportBlock({ profileId, name }: { profileId: number; na
                 leave('Report sent and profile blocked');
                 return;
             }
-            showToast('Report sent. Our team will review it.', 'success');
+            showToast(t('Report sent. Our team will review it.'), 'success');
             setDialog(null);
             setReason('');
             setDetails('');
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Could not send the report', 'error');
+            showToast(t(error.response?.data?.message || 'Could not send the report'), 'error');
         }
     });
 
@@ -60,43 +62,41 @@ export default function ReportBlock({ profileId, name }: { profileId: number; na
             await api.put(`/profiles/${profileId}/block`);
             leave('Profile blocked');
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Could not block this profile', 'error');
+            showToast(t(error.response?.data?.message || 'Could not block this profile'), 'error');
         }
     });
 
     return (
         <div className="flex flex-wrap justify-end gap-2">
             <button type="button" onClick={() => setDialog('report')} className={secondary}>
-                <Flag className="h-4 w-4 text-muted-foreground" aria-hidden /> Report
-            </button>
+                <Flag className="h-4 w-4 text-muted-foreground" aria-hidden />{' '}{t('Report')}</button>
             <button type="button" onClick={() => setDialog('block')} className={`${secondary} text-danger`}>
-                <Ban className="h-4 w-4" aria-hidden /> Block
-            </button>
+                <Ban className="h-4 w-4" aria-hidden />{' '}{t('Block')}</button>
 
             <Modal
                 isOpen={dialog === 'report'}
                 onClose={() => setDialog(null)}
-                title={`Report ${name}`}
+                title={t('Report {name}', { name })}
                 footer={
                     <>
-                        <button type="button" onClick={() => setDialog(null)} className={secondary}>Cancel</button>
+                        <button type="button" onClick={() => setDialog(null)} className={secondary}>{t('Cancel')}</button>
                         <button type="button" onClick={report} disabled={incomplete || pending.isPending('report')} className={primary}>
-                            {pending.isPending('report') ? 'Sending…' : 'Send report'}
+                            {pending.isPending('report') ? t('Sending…') : t('Send report')}
                         </button>
                     </>
                 }
             >
                 <fieldset className="space-y-1">
-                    <legend className="mb-2 text-[13px] font-semibold text-foreground">What is wrong?</legend>
+                    <legend className="mb-2 text-[13px] font-semibold text-foreground">{t('What is wrong?')}</legend>
                     {Object.entries(REPORT_REASONS).map(([value, label]) => (
                         <label key={value} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-foreground hover:bg-surface-hover">
                             <input type="radio" name="reason" value={value} checked={reason === value} onChange={() => setReason(value)} className="h-4 w-4 accent-[var(--primary)]" />
-                            {label}
+                            {t(label)}
                         </label>
                     ))}
                 </fieldset>
                 <label className="mt-3 block text-[12.5px] font-semibold text-foreground">
-                    {reason === 'OTHER' ? 'Describe the problem' : 'More details (optional)'}
+                    {reason === 'OTHER' ? t('Describe the problem') : t('More details (optional)')}
                     <textarea
                         value={details}
                         onChange={(e) => setDetails(e.target.value)}
@@ -106,28 +106,23 @@ export default function ReportBlock({ profileId, name }: { profileId: number; na
                     />
                 </label>
                 <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-[13px] text-foreground">
-                    <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
-                    Also block this profile
-                </label>
+                    <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />{t('Also block this profile')}</label>
             </Modal>
 
             <Modal
                 isOpen={dialog === 'block'}
                 onClose={() => setDialog(null)}
-                title={`Block ${name}?`}
+                title={t('Block {name}?', { name })}
                 footer={
                     <>
-                        <button type="button" onClick={() => setDialog(null)} className={secondary}>Cancel</button>
+                        <button type="button" onClick={() => setDialog(null)} className={secondary}>{t('Cancel')}</button>
                         <button type="button" onClick={block} disabled={pending.isPending('block')} className={primary}>
-                            {pending.isPending('block') ? 'Blocking…' : 'Block profile'}
+                            {pending.isPending('block') ? t('Blocking…') : t('Block profile')}
                         </button>
                     </>
                 }
             >
-                <p className="text-[13.5px] text-muted-foreground">
-                    You will no longer see each other in matches, shortlists or interests. They are not told. You can
-                    unblock from My Bio-Data.
-                </p>
+                <p className="text-[13.5px] text-muted-foreground">{t('You will no longer see each other in matches, shortlists or interests. They are not told. You can unblock from My Bio-Data.')}</p>
             </Modal>
         </div>
     );

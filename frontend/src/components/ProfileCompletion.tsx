@@ -1,3 +1,6 @@
+'use client';
+
+import { t } from '@/lib/i18n';
 import Link from 'next/link';
 
 // Most useful first: the first few missing ones are suggested to the member.
@@ -36,17 +39,15 @@ export default function ProfileCompletion({ data, showLink = false }: { data: ob
     return (
         <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
             <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-sm font-semibold text-foreground">Profile {percent}% complete</h3>
+                <h3 className="text-sm font-semibold text-foreground">{t('Profile {percent}% complete', { percent })}</h3>
                 {showLink && (
-                    <Link href="/dashboard/profile" className="text-[12.5px] font-semibold text-primary hover:underline">
-                        Complete it
-                    </Link>
+                    <Link href="/dashboard/profile" className="text-[12.5px] font-semibold text-primary hover:underline">{t('Complete it')}</Link>
                 )}
             </div>
             <div
                 className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted"
                 role="progressbar"
-                aria-label="Profile completion"
+                aria-label={t('Profile completion')}
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -54,8 +55,10 @@ export default function ProfileCompletion({ data, showLink = false }: { data: ob
                 <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
             </div>
             <p className="mt-2.5 text-[12.5px] text-muted-foreground">
-                Add your {missing.slice(0, 3).map(([, label]) => label).join(', ')}
-                {missing.length > 3 ? ` and ${missing.length - 3} more` : ''}.
+                {t(missing.length > 3 ? 'Add your {fields} and {count} more.' : 'Add your {fields}.', {
+                    fields: missing.slice(0, 3).map(([, label]) => t(label)).join(', '),
+                    count: missing.length - 3,
+                })}
             </p>
         </div>
     );

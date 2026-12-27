@@ -1,10 +1,13 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageToggle } from './LanguageProvider';
 import NotificationBell from './NotificationBell';
 import { useState } from 'react';
 
@@ -29,9 +32,7 @@ export default function Navbar() {
                 onClick={() => setIsMenuOpen(false)}
                 className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
             >
-                <LayoutDashboard className="h-4 w-4" aria-hidden />
-                Dashboard
-            </Link>
+                <LayoutDashboard className="h-4 w-4" aria-hidden />{t('Dashboard')}</Link>
         </>
     );
 
@@ -50,8 +51,8 @@ export default function Navbar() {
                     <button
                         onClick={() => { logout(); setIsMenuOpen(false); }}
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-danger"
-                        title="Logout"
-                        aria-label="Logout"
+                        title={t('Logout')}
+                        aria-label={t('Logout')}
                     >
                         <LogOut className="h-4 w-4" aria-hidden />
                     </button>
@@ -61,15 +62,11 @@ export default function Navbar() {
                     <Link
                         href="/login"
                         className="rounded-lg px-3.5 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                    >
-                        Sign in
-                    </Link>
+                    >{t('Sign in')}</Link>
                     <Link
                         href="/register"
                         className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover"
-                    >
-                        Create profile
-                    </Link>
+                    >{t('Create profile')}</Link>
                 </div>
             )}
         </div>
@@ -85,7 +82,7 @@ export default function Navbar() {
                         </span>
                         <span className="leading-tight">
                             <span className="block text-[15px] font-semibold tracking-tight text-foreground">Parichay</span>
-                            <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-faint">by Aggarjan Patrika</span>
+                            <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-faint">{t('by Aggarjan Patrika')}</span>
                         </span>
                     </Link>
 
@@ -95,18 +92,20 @@ export default function Navbar() {
                         <AuthLinks />
                         {user && <NotificationBell />}
                         <div className="mx-2 h-5 w-px bg-border" />
+                        <LanguageToggle />
                         <ThemeToggle />
                     </div>
 
                     {/* Mobile menu button */}
                     <div className="flex items-center gap-2 md:hidden">
                         {user && <NotificationBell />}
+                        <LanguageToggle />
                         <ThemeToggle />
                         {user && inDashboard ? (
                             <button
                                 onClick={logout}
                                 className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-danger"
-                                aria-label="Logout"
+                                aria-label={t('Logout')}
                             >
                                 <LogOut className="h-5 w-5" aria-hidden />
                             </button>
@@ -114,7 +113,7 @@ export default function Navbar() {
                         <button
                             onClick={toggleMenu}
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                            aria-label={isMenuOpen ? t('Close menu') : t('Open menu')}
                         >
                             {isMenuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
                         </button>

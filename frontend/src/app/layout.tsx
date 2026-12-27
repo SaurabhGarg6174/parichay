@@ -4,6 +4,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { LanguageProvider } from '@/components/LanguageProvider';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ToastProvider } from '@/context/ToastContext';
 import Script from 'next/script';
@@ -37,6 +38,7 @@ export default function RootLayout({
           <AuthProvider>
             <ToastProvider>
               {/* Keeps the footer at the bottom when a page is short. */}
+              <LanguageProvider>
               <div className="flex min-h-screen flex-col">
                 <Navbar />
                 <main className="flex-1">
@@ -44,6 +46,7 @@ export default function RootLayout({
                 </main>
                 <Footer />
               </div>
+              </LanguageProvider>
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>

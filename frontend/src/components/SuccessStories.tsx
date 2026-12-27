@@ -1,5 +1,7 @@
 'use client';
 
+import { locale, t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
 import { Heart, Quote, Calendar } from 'lucide-react';
@@ -40,9 +42,9 @@ export default function SuccessStories() {
             <div className="flex items-center gap-2.5 border-b border-border px-5 py-3.5">
                 <Heart className="h-4 w-4 text-primary" aria-hidden />
                 <div>
-                    <h2 className="text-sm font-semibold text-foreground">Success stories</h2>
+                    <h2 className="text-sm font-semibold text-foreground">{t('Success stories')}</h2>
                 </div>
-                <p className="ml-auto text-[12px] text-faint">Unions formed through Parichay</p>
+                <p className="ml-auto text-[12px] text-faint">{t('Unions formed through Parichay')}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 lg:grid-cols-3">
@@ -73,11 +75,9 @@ export default function SuccessStories() {
                             <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                                 <span className="flex items-center gap-1.5 text-[11.5px] text-faint">
                                     <Calendar className="h-3 w-3" aria-hidden />
-                                    {new Date(story.weddingDate).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+                                    {new Date(story.weddingDate).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })}
                                 </span>
-                                <span className="rounded-full bg-success-subtle px-2 py-0.5 text-[10.5px] font-semibold text-success">
-                                    Verified match
-                                </span>
+                                <span className="rounded-full bg-success-subtle px-2 py-0.5 text-[10.5px] font-semibold text-success">{t('Verified match')}</span>
                             </div>
                         </div>
                     </div>

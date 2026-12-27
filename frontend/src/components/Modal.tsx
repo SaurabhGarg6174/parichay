@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
@@ -36,11 +38,11 @@ export default function Modal({ isOpen, onClose, title, children, footer }: Moda
             />
             <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-lifted">
                 <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
-                    <h3 className="truncate pr-4 text-[15px] font-semibold text-foreground">{title}</h3>
+                    <h3 className="truncate pr-4 text-[15px] font-semibold text-foreground">{t(title)}</h3>
                     <button
                         onClick={onClose}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
-                        aria-label="Close dialog"
+                        aria-label={t('Close dialog')}
                     >
                         <X className="h-4 w-4" aria-hidden />
                     </button>

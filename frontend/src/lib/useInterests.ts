@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
@@ -32,7 +34,7 @@ export function useInterests() {
             setReceived(res.data?.data?.received || []);
             setSent(res.data?.data?.sent || []);
         } catch {
-            showToast('Failed to load interests', 'error');
+            showToast(t('Failed to load interests'), 'error');
         } finally {
             setLoading(false);
         }
@@ -50,7 +52,7 @@ export function useInterests() {
             await reload();
             return true;
         } catch (error: any) {
-            showToast(error.response?.data?.message || 'Something went wrong', 'error');
+            showToast(t(error.response?.data?.message || 'Something went wrong'), 'error');
             return false;
         }
     };

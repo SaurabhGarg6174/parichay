@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -69,14 +71,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <button
                             onClick={() => setSidebarOpen(false)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                            aria-label="Close sidebar"
+                            aria-label={t('Close sidebar')}
                         >
                             <X className="h-4 w-4" aria-hidden />
                         </button>
                     </div>
 
                     <div className="flex-1 overflow-y-auto px-3 py-5">
-                        <p className="px-2.5 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">Menu</p>
+                        <p className="px-2.5 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-faint">{t('Menu')}</p>
                         <nav className="flex flex-col gap-0.5">
                             {menus.map((menu) => {
                                 const isActiveMenu = pathname === menu.path;
@@ -93,7 +95,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                                     : 'font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground'}`}
                                             >
                                                 {getIcon(menu.icon)}
-                                                {menu.title}
+                                                {t(menu.title)}
                                             </Link>
                                         ) : (
                                             <button
@@ -102,7 +104,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                             >
                                                 <span className="flex items-center gap-2.5">
                                                     {getIcon(menu.icon)}
-                                                    {menu.title}
+                                                    {t(menu.title)}
                                                 </span>
                                                 {menu.subMenus && menu.subMenus.length > 0 && (
                                                     <ChevronDown className={`h-3.5 w-3.5 text-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden />
@@ -123,7 +125,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                                                 ? 'bg-primary-subtle font-semibold text-primary'
                                                                 : 'font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground'}`}
                                                         >
-                                                            {sub.title}
+                                                            {t(sub.title)}
                                                         </Link>
                                                     );
                                                 })}
@@ -145,11 +147,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <button
                         onClick={() => setSidebarOpen(true)}
                         className="-ml-2 flex h-9 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                        aria-label="Open sidebar"
+                        aria-label={t('Open sidebar')}
                     >
-                        <MenuIcon className="h-5 w-5" aria-hidden />
-                        Menu
-                    </button>
+                        <MenuIcon className="h-5 w-5" aria-hidden />{t('Menu')}</button>
                 </header>
 
                 <main className="flex-1 overflow-y-auto">

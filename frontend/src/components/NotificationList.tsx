@@ -1,5 +1,7 @@
 'use client';
 
+import { locale, t } from '@/lib/i18n';
+
 import { Dispatch, SetStateAction } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
@@ -31,7 +33,7 @@ export function useNotificationActions(setItems: Dispatch<SetStateAction<Notific
                 setItems((prev) => prev.filter(keep));
                 window.dispatchEvent(new Event(CHANGED_EVENT));
             } catch {
-                showToast('Could not remove notifications', 'error');
+                showToast(t('Could not remove notifications'), 'error');
             }
         });
 
@@ -49,19 +51,19 @@ export default function NotificationList({ items, onDismiss }: { items: Notifica
                 <li key={item.id} className="flex items-start gap-1 pr-2 transition-colors hover:bg-surface-hover">
                     <Link href={item.link} className="block min-w-0 flex-1 py-3 pl-5 pr-1">
                         <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                            {!item.seen && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-label="New" />}
-                            {item.title}
+                            {!item.seen && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-label={t('New')} />}
+                            {t(item.title)}
                         </p>
-                        <p className="mt-0.5 text-[12.5px] text-muted-foreground">{item.message}</p>
+                        <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t(item.message)}</p>
                         <p className="mt-1 text-[11.5px] text-faint">
-                            {new Date(item.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                            {new Date(item.createdAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                         </p>
                     </Link>
                     <button
                         type="button"
                         onClick={() => onDismiss(item.id)}
                         className="mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-surface-muted hover:text-danger"
-                        aria-label={`Remove notification: ${item.title}`}
+                        aria-label={t('Remove notification: {title}', { title: t(item.title) })}
                     >
                         <X className="h-4 w-4" aria-hidden />
                     </button>

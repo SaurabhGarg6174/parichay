@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { BUSINESS } from '@/lib/business';
 import { useEffect, useState } from 'react';
 import api, { IMAGE_BASE_URL } from '@/lib/api';
@@ -50,15 +52,15 @@ export default function BusinessDirectoryPage() {
         <div className="space-y-5 pb-12">
             <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                    <h1 className="text-[21px] font-semibold tracking-tight text-foreground">Business directory</h1>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">Discover and connect with community businesses.</p>
+                    <h1 className="text-[21px] font-semibold tracking-tight text-foreground">{t('Business directory')}</h1>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Discover and connect with community businesses.')}</p>
                 </div>
                 <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
                     <div className="relative flex-1 sm:w-72">
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
                         <input
                             type="text"
-                            placeholder="Search by name or city…"
+                            placeholder={t('Search by name or city…')}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className={`${inputCls} pl-9`}
@@ -68,9 +70,9 @@ export default function BusinessDirectoryPage() {
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
                         className={`${inputCls} sm:w-44`}
-                        aria-label="Filter by category"
+                        aria-label={t('Filter by category')}
                     >
-                        {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                        {categories.map(cat => <option key={cat} value={cat}>{t(cat)}</option>)}
                     </select>
                 </div>
             </header>
@@ -88,7 +90,7 @@ export default function BusinessDirectoryPage() {
                                     </div>
                                 )}
                                 <span className="absolute right-3 top-3 rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground shadow-card">
-                                    {listing.category}
+                                    {t(listing.category)}
                                 </span>
                             </div>
                             <div className="flex flex-1 flex-col p-4">
@@ -116,20 +118,18 @@ export default function BusinessDirectoryPage() {
                     <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
                         <Megaphone className="h-6 w-6 text-faint" aria-hidden />
                     </span>
-                    <h2 className="mt-4 text-[15px] font-semibold text-foreground">No businesses found</h2>
-                    <p className="mt-1 text-[13px] text-muted-foreground">Try adjusting your search or category filter.</p>
+                    <h2 className="mt-4 text-[15px] font-semibold text-foreground">{t('No businesses found')}</h2>
+                    <p className="mt-1 text-[13px] text-muted-foreground">{t('Try adjusting your search or category filter.')}</p>
                 </div>
             )}
 
             {/* Listing CTA */}
             <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-surface-muted p-5 sm:flex-row sm:items-center">
                 <div>
-                    <h2 className="text-[15px] font-semibold text-foreground">List your business</h2>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">Reach thousands of community members through the directory.</p>
+                    <h2 className="text-[15px] font-semibold text-foreground">{t('List your business')}</h2>
+                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t('Reach thousands of community members through the directory.')}</p>
                 </div>
-                <a href={`mailto:${BUSINESS.email}?subject=List my business`} className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">
-                    Email us to list
-                </a>
+                <a href={`mailto:${BUSINESS.email}?subject=List my business`} className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover">{t('Email us to list')}</a>
             </div>
         </div>
     );

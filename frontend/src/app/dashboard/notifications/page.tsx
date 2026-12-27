@@ -1,5 +1,7 @@
 'use client';
 
+import { t } from '@/lib/i18n';
+
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import NotificationList, { NotificationItem, useNotificationActions } from '@/components/NotificationList';
@@ -22,7 +24,7 @@ export default function NotificationsPage() {
                     window.dispatchEvent(new Event(SEEN_EVENT));
                 }
             } catch {
-                showToast('Failed to load notifications', 'error');
+                showToast(t('Failed to load notifications'), 'error');
             } finally {
                 setLoading(false);
             }
@@ -33,7 +35,7 @@ export default function NotificationsPage() {
     return (
         <div className="space-y-5">
             <div className="flex items-center justify-between gap-3">
-                <h1 className="text-[21px] font-semibold tracking-tight text-foreground">Notifications</h1>
+                <h1 className="text-[21px] font-semibold tracking-tight text-foreground">{t('Notifications')}</h1>
                 {items.length > 0 && (
                     <button
                         type="button"
@@ -41,15 +43,15 @@ export default function NotificationsPage() {
                         disabled={clearing}
                         className="rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-[13px] font-semibold text-foreground hover:bg-surface-hover"
                     >
-                        {clearing ? 'Clearing…' : 'Clear all'}
+                        {clearing ? t('Clearing…') : t('Clear all')}
                     </button>
                 )}
             </div>
             <div className="rounded-xl border border-border bg-surface shadow-card">
                 {loading ? (
-                    <p className="px-5 py-4 text-[13px] text-muted-foreground">Loading…</p>
+                    <p className="px-5 py-4 text-[13px] text-muted-foreground">{t('Loading…')}</p>
                 ) : items.length === 0 ? (
-                    <p className="px-5 py-4 text-[13px] text-muted-foreground">Nothing yet.</p>
+                    <p className="px-5 py-4 text-[13px] text-muted-foreground">{t('Nothing yet.')}</p>
                 ) : (
                     <NotificationList items={items} onDismiss={dismiss} />
                 )}
