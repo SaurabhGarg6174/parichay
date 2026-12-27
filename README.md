@@ -159,8 +159,9 @@ parichay/
    razorpay.key.id=your_id
    razorpay.key.secret=your_secret
    ```
-4. Run the application.
+4. Run the application. `JWT_SECRET` must be set or it will not start; use a Base64 value of at least 32 bytes (`openssl rand -base64 48`).
    ```bash
+   export JWT_SECRET="$(openssl rand -base64 48)"
    cd backend
    ./mvnw spring-boot:run
    ```
@@ -265,6 +266,9 @@ The root Postman collection `Parichay_Local_API.postman_collection.json` can be 
 3. Start the backend:
 
 ```powershell
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
@@ -301,7 +305,7 @@ On 2026-06-28:
 
 ### Critical
 
-- `application.properties` contains hardcoded local database credentials, a hardcoded JWT secret, and default Spring Security admin credentials. These must be moved to environment variables or a secret manager before deployment.
+- `application.properties` contains hardcoded local database credentials and default Spring Security admin credentials. These must be moved to environment variables or a secret manager before deployment.
 - JWTs are stored in browser `localStorage`, which makes token theft easier if any XSS issue is introduced. Prefer secure, HttpOnly, SameSite cookies or a hardened token strategy.
 - `POST /api/v1/business-directory/admin/add` is not under `/api/v1/admin/**`; it is only protected by generic authentication, so any logged-in user may be able to add business listings.
 - Photo request response does not verify that the responder owns the target profile. A logged-in user could respond to another user's photo request if they know the request ID.
