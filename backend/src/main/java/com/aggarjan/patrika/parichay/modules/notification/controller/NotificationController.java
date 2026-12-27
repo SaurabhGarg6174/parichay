@@ -26,4 +26,16 @@ public class NotificationController {
         notificationService.markAllSeen(principal.getName());
         return ResponseEntity.ok(ApiResponse.success(null, "Marked as read"));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id, Principal principal) {
+        notificationService.delete(id, principal.getName());
+        return ResponseEntity.ok(ApiResponse.success(null, "Notification removed"));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<ApiResponse<Void>> clear(Principal principal) {
+        notificationService.clear(principal.getName());
+        return ResponseEntity.ok(ApiResponse.success(null, "Notifications cleared"));
+    }
 }

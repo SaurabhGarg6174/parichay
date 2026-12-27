@@ -44,6 +44,16 @@ public class NotificationService {
     }
 
     @Transactional
+    public void delete(Long id, String email) {
+        notifications.deleteOne(id, email);
+    }
+
+    @Transactional
+    public void clear(String email) {
+        notifications.deleteAllFor(email);
+    }
+
+    @Transactional
     public void markAllSeen(String email) {
         notifications.markAllSeen(email);
     }

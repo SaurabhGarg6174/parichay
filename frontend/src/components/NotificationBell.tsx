@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import api from '@/lib/api';
+import { CHANGED_EVENT } from '@/components/NotificationList';
 
 /** Fired by the notifications page once everything has been marked as read. */
 export const SEEN_EVENT = 'notifications-seen';
@@ -27,10 +28,12 @@ export default function NotificationBell() {
         const onVisible = () => document.visibilityState === 'visible' && refresh();
         const timer = setInterval(onVisible, 60_000);
         window.addEventListener(SEEN_EVENT, clear);
+        window.addEventListener(CHANGED_EVENT, refresh);
         document.addEventListener('visibilitychange', onVisible);
         return () => {
             clearInterval(timer);
             window.removeEventListener(SEEN_EVENT, clear);
+            window.removeEventListener(CHANGED_EVENT, refresh);
             document.removeEventListener('visibilitychange', onVisible);
         };
     }, [refresh]);

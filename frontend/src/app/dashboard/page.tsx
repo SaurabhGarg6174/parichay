@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import ProfileCompletion from '@/components/ProfileCompletion';
-import NotificationList, { NotificationItem } from '@/components/NotificationList';
+import NotificationList, { NotificationItem, useNotificationActions } from '@/components/NotificationList';
 
 // Stats for Admin
 interface AdminStats {
@@ -213,6 +213,7 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
     const statusInfo = getStatusInfo(status);
 
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+    const { dismiss, clearAll, clearing } = useNotificationActions(setNotifications);
     useEffect(() => {
         api.get('/notifications').then((res) => setNotifications(res.data?.data?.items || [])).catch(() => {});
     }, []);
@@ -325,13 +326,18 @@ function MemberDashboardView({ profile }: { profile: MemberProfile | null }) {
                     <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
                         <Bell className="h-4 w-4 text-muted-foreground" aria-hidden />
                         <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
+                        {notifications.length > 0 && (
+                            <button type="button" onClick={clearAll} disabled={clearing} className="ml-auto text-[12.5px] font-semibold text-primary hover:underline">
+                                Clear all
+                            </button>
+                        )}
                     </div>
                     {notifications.length === 0 ? (
                         <p className="px-5 py-4 text-[12.5px] text-muted-foreground">
                             Nothing yet. Interests, photo requests and membership updates appear here.
                         </p>
                     ) : (
-                        <NotificationList items={notifications.slice(0, 4)} />
+                        <NotificationList items={notifications.slice(0, 4)} onDismiss={dismiss} />
                     )}
                 </div>
 

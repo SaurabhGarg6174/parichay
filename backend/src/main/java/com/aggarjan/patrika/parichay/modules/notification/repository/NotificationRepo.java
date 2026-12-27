@@ -16,4 +16,13 @@ public interface NotificationRepo extends JpaRepository<Notification, Long> {
     @Modifying
     @Query("update Notification n set n.seen = true where n.seen = false and n.user in (select u from User u where u.email = :email)")
     void markAllSeen(String email);
+
+    // Both are limited to the member's own rows.
+    @Modifying
+    @Query("delete from Notification n where n.id = :id and n.user in (select u from User u where u.email = :email)")
+    void deleteOne(Long id, String email);
+
+    @Modifying
+    @Query("delete from Notification n where n.user in (select u from User u where u.email = :email)")
+    void deleteAllFor(String email);
 }
