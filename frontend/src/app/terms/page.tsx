@@ -9,7 +9,7 @@ export default function TermsPage() {
         <PolicyPage title="Terms of use">
             <p>{BUSINESS.name} is a matrimonial service for the Aggarwal community, run by {BUSINESS.owner}, {BUSINESS.address}. By creating an account you agree to these terms.</p>
             <h2>Who can join</h2>
-            <p>You must be legally old enough to marry in India (18 for women, 21 for men) and free to marry. A parent or relative may create a profile with the consent of the person it describes.</p>
+            <p>You must be legally old enough to marry in India and free to marry. A parent or relative may create a profile with the consent of the person it describes.</p>
             <h2>Your profile</h2>
             <ul>
                 <li>Give true information and only photos you have the right to use.</li>

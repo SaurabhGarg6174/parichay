@@ -224,6 +224,11 @@ export default function ProfilePage() {
             setPopup({ show: true, message: 'Date of birth is required', type: 'error' });
             return;
         }
+        const [year, month, day] = formData.dob.split('-').map(Number);
+        if (new Date(year + 18, month - 1, day) > new Date()) {
+            setPopup({ show: true, message: 'You must be at least 18 years old to create a profile', type: 'error' });
+            return;
+        }
         try {
             const payload = {
                 ...formData,

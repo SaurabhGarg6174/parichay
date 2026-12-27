@@ -22,10 +22,8 @@ export default function PrivacyPage() {
                 <li>If you make your photo private, it is shown only to members you approve.</li>
                 <li>Our administrators see profiles and reports to run the service.</li>
             </ul>
-            <h2>Services we use</h2>
-            <p>Vercel and Render (hosting), Aiven (database), Brevo (email) and Razorpay (payments) process data for us. We do not sell your information.</p>
-            <h2>In your browser</h2>
-            <p>We store a sign-in token and your theme choice in your browser. Razorpay may set its own cookies during payment.</p>
+            <h2>Sharing</h2>
+            <p>Companies that help us run the service, such as hosting, email and payment providers, process data for us. We do not sell your information.</p>
             <h2>Your choices</h2>
             <p>You can edit your bio-data any time. To get a copy of your data or delete your account, write to <a href={`mailto:${BUSINESS.email}`} className="text-primary">{BUSINESS.email}</a>. We keep payment records as long as the law requires.</p>
             <h2>Complaints</h2>

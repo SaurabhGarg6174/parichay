@@ -53,6 +53,7 @@ public class ProfileServiceImpl implements ProfileService {
         @Transactional
         public BioData submitBioData(BioDataSubmissionRequest request, String userEmail) {
                 log.info("Received bio-data submission for: {}", request.fullName());
+                requireAdult(request.dob());
 
                 var user = userService.getUserByEmailOrThrow(userEmail);
 
@@ -82,6 +83,7 @@ public class ProfileServiceImpl implements ProfileService {
         @Override
         @Transactional
         public BioData updateBioData(BioDataSubmissionRequest request, String email) {
+                requireAdult(request.dob());
                 BioData existingBioData = bioDataRepo.findByUser_Email(email)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "BioData not found. Please submit first."));
@@ -161,6 +163,12 @@ public class ProfileServiceImpl implements ProfileService {
 
         private String nameOf(String email) {
                 return bioDataRepo.findByUser_Email(email).map(BioData::getFullName).orElse("A member");
+        }
+
+        private static void requireAdult(LocalDate dob) {
+                if (dob.isAfter(today().minusYears(18))) {
+                        throw new BadRequestException("You must be at least 18 years old to create a profile");
+                }
         }
 
         private static LocalDate today() {
