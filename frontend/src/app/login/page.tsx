@@ -11,8 +11,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 const TRUST_POINTS = [
-    'Every profile manually verified by our team',
-    'Photos shared only with your consent',
+    'Report or block any profile',
+    'Made for the Aggarwal community',
     'Backed by a 50-year-old community publication',
 ];
 
