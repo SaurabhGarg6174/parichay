@@ -7,6 +7,24 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { Check, CheckCircle, X } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
+import Modal from '@/components/Modal';
+
+const PLANS = {
+    monthly: { amount: 500, days: 30, name: 'Monthly Flex', add: 'Add 30 days', choose: 'Choose monthly' },
+    yearly: { amount: 2000, days: 365, name: 'Yearly Premium', add: 'Add 365 days', choose: 'Choose yearly' },
+};
+type PlanKey = keyof typeof PLANS;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EXPIRY_WARNING_DAYS = 7;
+
+/** Calendar dates are held as UTC midnight, so adding days never shifts across a timezone. */
+const todayUtc = () => {
+    const now = new Date();
+    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+};
+const formatDate = (time: number) =>
+    new Date(time).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export default function MembershipsPage() {
     const { user } = useAuth();
@@ -14,6 +32,7 @@ export default function MembershipsPage() {
     const [profile, setProfile] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [processingPlan, setProcessingPlan] = useState<string | null>(null);
+    const [confirmPlan, setConfirmPlan] = useState<PlanKey | null>(null);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -100,6 +119,15 @@ export default function MembershipsPage() {
     }
 
     const isActive = profile?.membershipStatus?.name === 'ACTIVE';
+    const expiry: number | null = isActive && profile.membershipExpiresAt ? Date.parse(profile.membershipExpiresAt) : null;
+    const expiresSoon = expiry !== null && expiry - todayUtc() <= EXPIRY_WARNING_DAYS * DAY_MS;
+    // Matches the server: days bought early are added after the time already paid for.
+    const newExpiry = (key: PlanKey) => formatDate(Math.max(expiry ?? 0, todayUtc()) + PLANS[key].days * DAY_MS);
+
+    const pay = (key: PlanKey) => handleMakePayment(PLANS[key].amount, PLANS[key].name, key);
+    const choosePlan = (key: PlanKey) => (isActive ? setConfirmPlan(key) : pay(key));
+    const newExpiryNote = (key: PlanKey) =>
+        isActive && <p className="mt-2 text-center text-xs text-faint">{t('New expiry: {date}', { date: newExpiry(key) })}</p>;
 
     const spinner = <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />;
 
@@ -112,10 +140,10 @@ export default function MembershipsPage() {
             </header>
 
             {isActive && (
-                <div className="mb-5 flex items-center gap-3 rounded-[10px] border border-success/40 bg-success-subtle px-4 py-3">
-                    <CheckCircle className="h-4.5 w-4.5 shrink-0 text-success" aria-hidden />
+                <div className={`mb-5 flex items-center gap-3 rounded-[10px] border px-4 py-3 ${expiresSoon ? 'border-premium bg-premium-subtle' : 'border-success/40 bg-success-subtle'}`}>
+                    <CheckCircle className={`h-4.5 w-4.5 shrink-0 ${expiresSoon ? 'text-premium' : 'text-success'}`} aria-hidden />
                     <p className="text-[13px] text-foreground">
-                        <span className="font-semibold">{t('Premium membership active.')}</span>{' '}{t('You have full access to all premium features and contact details.')}{profile.membershipExpiresAt && ' ' + t('Valid until {date}.', { date: new Date(profile.membershipExpiresAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}
+                        <span className="font-semibold">{t(expiresSoon ? 'Your membership expires soon.' : 'Premium membership active.')}</span>{' '}{t(expiresSoon ? 'Add days below to keep your access.' : 'You have full access to all premium features and contact details.')}{expiry !== null && ' ' + t('Valid until {date}.', { date: formatDate(expiry) })}
                     </p>
                 </div>
             )}
@@ -162,7 +190,7 @@ export default function MembershipsPage() {
                 <div className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-card">
                     <h3 className="text-[13px] font-semibold text-foreground">{t('Monthly')}</h3>
                     <p className="mt-2 text-[26px] font-semibold tracking-tight text-foreground tabular-nums">
-                        ₹300 <span className="text-[12.5px] font-medium text-faint">{t('/ 30 days')}</span>
+                        ₹{PLANS.monthly.amount.toLocaleString('en-IN')} <span className="text-[12.5px] font-medium text-faint">{t('/ 30 days')}</span>
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('Full access for 30 days.')}</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
@@ -172,13 +200,16 @@ export default function MembershipsPage() {
                             </li>
                         ))}
                     </ul>
+                    <div className="mt-auto pt-4">
                     <button
-                        onClick={() => handleMakePayment(300, 'Monthly Flex', 'monthly')}
+                        onClick={() => choosePlan('monthly')}
                         disabled={!!processingPlan || !profile}
-                        className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 pt-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {processingPlan === 'monthly' ? spinner : isActive ? t('Renew monthly') : t('Choose monthly')}
+                        {processingPlan === 'monthly' ? spinner : t(isActive ? PLANS.monthly.add : PLANS.monthly.choose)}
                     </button>
+                    {newExpiryNote('monthly')}
+                    </div>
                 </div>
 
                 {/* Yearly */}
@@ -186,7 +217,7 @@ export default function MembershipsPage() {
                     <span className="absolute -top-2.5 left-4 rounded-full bg-premium-subtle px-2.5 py-0.5 text-[11.5px] font-semibold text-premium">{t('★ Best value · save 66%')}</span>
                     <h3 className="text-[13px] font-semibold text-foreground">{t('Yearly')}</h3>
                     <p className="mt-2 text-[26px] font-semibold tracking-tight text-foreground tabular-nums">
-                        ₹1,200 <span className="text-[12.5px] font-medium text-faint">{t('/ 365 days')}</span>
+                        ₹{PLANS.yearly.amount.toLocaleString('en-IN')} <span className="text-[12.5px] font-medium text-faint">{t('/ 365 days')}</span>
                     </p>
                     <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('Everything in Monthly, for a full year.')}</p>
                     <ul className="mt-4 space-y-2 border-t border-border pt-4">
@@ -196,18 +227,50 @@ export default function MembershipsPage() {
                             </li>
                         ))}
                     </ul>
+                    <div className="mt-auto pt-4">
                     <button
-                        onClick={() => handleMakePayment(1200, 'Yearly Premium', 'yearly')}
+                        onClick={() => choosePlan('yearly')}
                         disabled={!!processingPlan || !profile}
-                        className="mt-auto flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 pt-5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {processingPlan === 'yearly' ? spinner : isActive ? t('Renew yearly') : t('Choose yearly')}
+                        {processingPlan === 'yearly' ? spinner : t(isActive ? PLANS.yearly.add : PLANS.yearly.choose)}
                     </button>
+                    {newExpiryNote('yearly')}
+                    </div>
                 </div>
             </div>
 
             <p className="mt-4 text-xs text-faint">{t('Payments are processed securely through Razorpay. See our')}{' '}<a href="/refund" className="underline">{t('refund policy')}</a>.
             </p>
+
+            <Modal
+                isOpen={!!confirmPlan}
+                onClose={() => setConfirmPlan(null)}
+                title="Extend membership"
+                footer={
+                    <>
+                        <button
+                            onClick={() => setConfirmPlan(null)}
+                            className="rounded-lg border border-border-strong bg-surface px-4 py-2 text-[13px] font-semibold text-foreground hover:bg-surface-hover"
+                        >{t('Cancel')}</button>
+                        <button
+                            onClick={() => {
+                                const key = confirmPlan!;
+                                setConfirmPlan(null);
+                                pay(key);
+                            }}
+                            className="rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white hover:bg-primary-hover"
+                        >{t('Continue to payment')}</button>
+                    </>
+                }
+            >
+                {confirmPlan && (
+                    <p className="text-[13px] text-foreground">
+                        {expiry !== null && t('You are active until {date}.', { date: formatDate(expiry) }) + ' '}
+                        {t('Paying ₹{amount} adds {days} days. New expiry: {date}.', { amount: PLANS[confirmPlan].amount, days: PLANS[confirmPlan].days, date: newExpiry(confirmPlan) })}
+                    </p>
+                )}
+            </Modal>
         </div>
     );
 }

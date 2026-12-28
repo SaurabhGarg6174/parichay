@@ -57,7 +57,7 @@ class PaymentAndPhotoRulesTest {
     void unknownPriceOrCurrencyIsRefused() {
         for (var request : List.of(
                 new PaymentInitiateRequest(BigDecimal.ONE, "INR", PaymentMethod.CASH),
-                new PaymentInitiateRequest(new BigDecimal("1200"), "JPY", PaymentMethod.CASH))) {
+                new PaymentInitiateRequest(new BigDecimal("2000"), "JPY", PaymentMethod.CASH))) {
             assertThrows(BadRequestException.class,
                     () -> cashService().initiatePayment(request, "a@example.test"));
         }
@@ -89,9 +89,9 @@ class PaymentAndPhotoRulesTest {
 
     @Test
     void onlyListedPlansAreSold() {
-        assertEquals(30, MembershipPlan.forAmount(new BigDecimal("300.00")).orElseThrow().days());
-        assertEquals(365, MembershipPlan.forAmount(new BigDecimal("1200")).orElseThrow().days());
-        assertTrue(MembershipPlan.forAmount(new BigDecimal("500")).isEmpty());
+        assertEquals(30, MembershipPlan.forAmount(new BigDecimal("500.00")).orElseThrow().days());
+        assertEquals(365, MembershipPlan.forAmount(new BigDecimal("2000")).orElseThrow().days());
+        assertTrue(MembershipPlan.forAmount(new BigDecimal("300")).isEmpty());
     }
 
     @Test

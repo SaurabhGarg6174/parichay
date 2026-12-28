@@ -6,8 +6,8 @@ import java.util.Optional;
 
 /** The plans on sale. Keep prices in step with the memberships page. */
 public enum MembershipPlan {
-    MONTHLY(300, 30),
-    YEARLY(1200, 365);
+    MONTHLY(500, 30),
+    YEARLY(2000, 365);
 
     private final BigDecimal price;
     private final int days;
