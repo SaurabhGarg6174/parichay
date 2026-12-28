@@ -102,8 +102,8 @@ parichay/
 - Admins can list profiles by membership status and search text.
 - Admins can update profile status.
 - Admins can toggle normal verification and community verification.
-- Public profile listing and search return only ACTIVE profiles.
-- Non-active or anonymous viewers receive masked sensitive fields such as contact number, address, father name, and mother name.
+- Profile listing and search require a login and return only ACTIVE profiles.
+- Non-active viewers receive masked sensitive fields such as contact number, address, father name, and mother name.
 - Search supports name, Gotra, gender, age range, education, city, and manglik status.
 - Same-Gotra detection is implemented as a transient response flag for logged-in viewers.
 - Height parsing accepts cm and simple ft/in formats.
@@ -314,7 +314,6 @@ On 2026-06-28:
 ### High
 
 - `@CrossOrigin(origins = "*")` appears on several controllers while global security CORS is more restrictive. This should be consolidated and locked to approved origins.
-- Public profile and search endpoints expose active profiles to anonymous users. Some fields are masked, but this is still intentional public exposure of personal profile data and should be reviewed against privacy requirements.
 - Password reset is incomplete: reset tokens are generated and stored, but no email delivery is implemented.
 - Token refresh is not a real refresh-token flow. It accepts the existing bearer token and issues another JWT if that token is still valid.
 - Logout is client-side only; there is no server-side token revocation or blacklist.

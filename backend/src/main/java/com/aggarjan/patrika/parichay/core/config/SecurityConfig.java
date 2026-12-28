@@ -65,8 +65,6 @@ public class SecurityConfig {
                                 "/uploads/**",
                                 "/actuator/**")
                         .permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/profiles").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/profiles/search").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
 
